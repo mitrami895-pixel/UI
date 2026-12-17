@@ -1,0 +1,626 @@
+<div
+  class="detail-page loan-marketplace"
+  [class.has-tip-sticky]="showTipSticky"
+  [class.has-summary-sticky]="showSummarySticky"
+  [class.summary-open]="showSummarySticky && summaryExpanded"
+>
+  @if (loading) {
+    <app-loader [overlay]="true" label="Loading loan opportunities…" />
+  }
+
+  <app-detail-page-header [title]="title" [subtitle]="subtitle">
+    <p-button
+      headerActions
+      label="My Investments"
+      icon="pi pi-wallet"
+      [outlined]="true"
+      (onClick)="navigateToInvestments()"
+    />
+  </app-detail-page-header>
+
+  <div class="panel filters-panel mb-4 p-4">
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <p class="panel-title m-0">Browse &amp; Filter</p>
+        <p class="mt-1 m-0 text-sm text-slate-500">
+          {{ totalRecords }} loan listing{{ totalRecords === 1 ? '' : 's' }} match your criteria
+        </p>
+      </div>
+    </div>
+
+    <div class="filters-grid">
+      <div class="filter-field filter-search">
+        <label class="filter-label" for="marketplace-search">Search</label>
+        <p-iconfield class="w-full" iconPosition="left">
+          <p-inputicon styleClass="pi pi-search" />
+          <input
+            id="marketplace-search"
+            pInputText
+            type="text"
+            class="w-full"
+            placeholder="Borrower name or ID"
+            [(ngModel)]="searchQuery"
+            (ngModelChange)="onFilterChange()"
+          />
+        </p-iconfield>
+      </div>
+
+      <div class="filter-field">
+        <label class="filter-label" for="risk-filter">Risk Category</label>
+        <p-select
+          inputId="risk-filter"
+          [options]="riskOptions"
+          [(ngModel)]="riskFilter"
+          (ngModelChange)="onFilterChange()"
+          optionLabel="label"
+          optionValue="value"
+          styleClass="w-full"
+        />
+      </div>
+
+      <div class="filter-field">
+        <label class="filter-label" for="rate-filter">Daily Interest Rate</label>
+        <p-select
+          inputId="rate-filter"
+          [options]="rateOptions"
+          [(ngModel)]="rateFilter"
+          (ngModelChange)="onFilterChange()"
+          optionLabel="label"
+          optionValue="value"
+          styleClass="w-full"
+        />
+      </div>
+
+      <div class="filter-field">
+        <label class="filter-label" for="tenure-filter">Loan Tenure</label>
+        <p-select
+          inputId="tenure-filter"
+          [options]="tenureOptions"
+          [(ngModel)]="tenureFilter"
+          (ngModelChange)="onFilterChange()"
+          optionLabel="label"
+          optionValue="value"
+          styleClass="w-full"
+        />
+      </div>
+
+      <div class="filter-field">
+        <label class="filter-label" for="sort-filter">Sort By</label>
+        <p-select
+          inputId="sort-filter"
+          [options]="sortOptions"
+          [(ngModel)]="sortBy"
+          (ngModelChange)="onFilterChange()"
+          optionLabel="label"
+          optionValue="value"
+          styleClass="w-full"
+        />
+      </div>
+    </div>
+  </div>
+
+  @if (pagedListings.length > 0) {
+    <div class="loan-grid mb-4">
+      @for (loan of pagedListings; track loan.id) {
+        <article class="loan-card panel" [class.loan-card-selected]="isSelected(loan)">
+          <div class="loan-card-header">
+            <div class="borrower-identity">
+              <p-avatar
+                [label]="loan.avatarInitials"
+                shape="circle"
+                size="large"
+                styleClass="borrower-avatar"
+              />
+              <div class="min-w-0">
+                <h3 class="borrower-name">{{ loan.username }}</h3>
+                <p class="borrower-id">{{ loan.borrowerId }}</p>
+              </div>
+            </div>
+            <p-tag [value]="loan.loanStatus" [severity]="statusSeverity(loan.loanStatus)" />
+          </div>
+
+          <div class="loan-highlights">
+            <div class="highlight-block amount-block">
+              <span class="stat-label">Loan Amount Approved</span>
+              <p class="amount-value">${{ loan.approvedLoanAmount | number: '1.0-0' }}</p>
+            </div>
+            <div class="highlight-block rate-block">
+              <span class="stat-label">Daily Interest Rate</span>
+              <p class="rate-value">{{ loan.annualInterestRate | number: '1.2-2' }}% <span>/ day</span></p>
+            </div>
+          </div>
+
+          <div class="availability-panel">
+            <span class="stat-label">Loan Availability</span>
+            <div class="availability-grid">
+              <div class="availability-item">
+                <span>Required</span>
+                <strong>${{ loan.approvedLoanAmount | number: '1.0-0' }}</strong>
+              </div>
+              <div class="availability-item">
+                <span>Funded</span>
+                <strong>${{ fundedAmount(loan) | number: '1.0-0' }}</strong>
+              </div>
+              <div class="availability-item available">
+                <span>Available</span>
+                <strong>${{ loan.availableFunding | number: '1.0-0' }}</strong>
+              </div>
+            </div>
+            <p class="availability-formula">
+              ${{ loan.approvedLoanAmount | number: '1.0-0' }} required −
+              ${{ fundedAmount(loan) | number: '1.0-0' }} funded =
+              <strong>${{ loan.availableFunding | number: '1.0-0' }} available</strong>
+            </p>
+          </div>
+
+          <div class="funding-meter" [attr.aria-label]="'Funded ' + fundedPercent(loan) + '%'">
+            <div class="funding-meter-track">
+              <div class="funding-meter-fill" [style.width.%]="fundedPercent(loan)"></div>
+            </div>
+            <span class="funding-meter-label">
+              {{ fundedPercent(loan) }}% funded · ${{ loan.availableFunding | number: '1.0-0' }} remaining
+            </span>
+          </div>
+
+          <div class="loan-meta-grid">
+            <div class="meta-item">
+              <span class="stat-label">App Score</span>
+              <div class="score-chip" [ngClass]="scoreTone(loan.appScore)">
+                <strong>{{ loan.appScore }}</strong>
+                <span>/ 1000</span>
+              </div>
+            </div>
+            <div class="meta-item">
+              <span class="stat-label">Risk Category</span>
+              <p-tag
+                [value]="'Category ' + loan.riskCategory"
+                [severity]="riskSeverity(loan.riskCategory)"
+                styleClass="risk-tag"
+              />
+            </div>
+            <div class="meta-item">
+              <span class="stat-label">Tenure</span>
+              <p class="meta-value">{{ loan.loanTenureMonths }} Months</p>
+            </div>
+            <div class="meta-item">
+              <span class="stat-label">Repayment</span>
+              <p class="meta-value">{{ loan.repaymentFrequency }}</p>
+            </div>
+          </div>
+
+          <div class="loan-card-actions">
+            <p-button
+              [label]="isSelected(loan) ? 'Remove' : 'Add to Invest'"
+              [icon]="isSelected(loan) ? 'pi pi-minus' : 'pi pi-plus'"
+              [severity]="isSelected(loan) ? 'danger' : undefined"
+              [outlined]="isSelected(loan)"
+              styleClass="w-full add-loan-btn"
+              (onClick)="toggleLoanSelection(loan)"
+            />
+            <p-button
+              label="View Details"
+              icon="pi pi-eye"
+              [outlined]="true"
+              severity="secondary"
+              styleClass="w-full view-loan-btn"
+              [routerLink]="['/app/page/loan-details', loan.id]"
+            />
+          </div>
+        </article>
+      }
+    </div>
+  } @else {
+    <div class="panel empty-state mb-4 p-6 text-center">
+      <i class="pi pi-inbox empty-icon"></i>
+      <p class="m-0 mt-3 font-semibold text-slate-800">No loan listings found</p>
+      <p class="mt-1 m-0 text-sm text-slate-500">Try adjusting your search or filters.</p>
+    </div>
+  }
+
+  <div class="panel pagination-panel p-3 sm:p-4">
+    <div class="pagination-summary mb-3 text-sm text-slate-600 sm:mb-0">
+      @if (totalRecords > 0) {
+        Showing <strong>{{ showingFrom }}–{{ showingTo }}</strong> of
+        <strong>{{ totalRecords }}</strong> loan listings
+      } @else {
+        Showing 0 of 0 loan listings
+      }
+    </div>
+    <p-paginator
+      [first]="first"
+      [rows]="rows"
+      [totalRecords]="totalRecords"
+      [rowsPerPageOptions]="rowsPerPageOptions"
+      (onPageChange)="onPageChange($event)"
+      [showCurrentPageReport]="false"
+      styleClass="marketplace-paginator"
+    />
+  </div>
+
+  <div class="marketplace-stickies" aria-live="polite">
+    @if (showTipSticky) {
+      <div class="tip-sticky">
+        <p class="tip-message">{{ tipMessage }}</p>
+        <button
+          type="button"
+          class="tip-close"
+          aria-label="Dismiss tip"
+          (click)="dismissTip()"
+        >
+          <i class="pi pi-times"></i>
+        </button>
+      </div>
+    }
+
+    @if (showSummarySticky) {
+      <div class="summary-sticky" [class.is-expanded]="summaryExpanded">
+        <div class="summary-bar">
+          <button
+            type="button"
+            class="summary-trigger"
+            (click)="toggleSummary()"
+            [attr.aria-expanded]="summaryExpanded"
+          >
+            <div class="summary-trigger-text">
+              <span class="summary-trigger-label">
+                {{ selectedCount }} loan{{ selectedCount === 1 ? '' : 's' }} selected
+              </span>
+            </div>
+            <i class="pi" [class.pi-chevron-up]="!summaryExpanded" [class.pi-chevron-down]="summaryExpanded"></i>
+          </button>
+          <button
+            type="button"
+            class="summary-close"
+            aria-label="Close lending summary"
+            (click)="dismissSummary($event)"
+          >
+            <i class="pi pi-times"></i>
+          </button>
+        </div>
+
+        @if (summaryExpanded) {
+          <div class="lending-summary">
+            <div class="lending-summary-header">
+              <h3 class="lending-summary-title">Lending Summary</h3>
+              <button
+                type="button"
+                class="summary-info-btn"
+                aria-label="Lending summary info"
+                (click)="openSummaryInfo($event)"
+              >
+                <i class="pi pi-info-circle"></i>
+              </button>
+            </div>
+
+            <dl class="summary-stats">
+              <div class="summary-stat">
+                <dt>Total Lending Amount</dt>
+                <dd>${{ totalLendingAmount | number: '1.0-2' }}</dd>
+              </div>
+              <div class="summary-stat">
+                <dt>Total Repayment Amount</dt>
+                <dd>${{ totalRepaymentAmount | number: '1.0-2' }}</dd>
+              </div>
+              <div class="summary-stat">
+                <dt>Total Selected Borrowers</dt>
+                <dd>{{ selectedCount }}</dd>
+              </div>
+              <div class="summary-stat">
+                <dt>Available Balance</dt>
+                <dd>${{ investorBalance | number: '1.0-2' }}</dd>
+              </div>
+            </dl>
+
+            <p class="summary-note">
+              Total Repayment Amount mentioned above is inclusive of Fees. Continue to allocate
+              amounts for each selected loan.
+            </p>
+
+            <p-button
+              label="Continue"
+              styleClass="w-full summary-continue-btn"
+              (onClick)="continueBulkLending()"
+            />
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  <p-dialog
+    header="Lending Summary"
+    [(visible)]="showSummaryInfo"
+    [modal]="true"
+    [draggable]="false"
+    [dismissableMask]="true"
+    [style]="{ width: '28rem' }"
+    [breakpoints]="{ '640px': '92vw' }"
+  >
+    <div class="summary-info-content">
+      <div class="summary-info-block">
+        <h4>Total Lending Amount:</h4>
+        <p>The total amount you have lent across all loans.</p>
+      </div>
+      <div class="summary-info-block">
+        <h4>Total Repayment Amount:</h4>
+        <p>
+          The total amount a borrower is expected to repay over the loan term, including both
+          principal and interest. This is an indicative figure based on the agreed repayment
+          schedule, not the amount actually received yet.
+        </p>
+      </div>
+      <div class="summary-info-block">
+        <h4>Total Selected Borrowers:</h4>
+        <p>The total number of borrowers you've chosen to lend to.</p>
+      </div>
+    </div>
+    <ng-template pTemplate="footer">
+      <p-button label="Got it" (onClick)="showSummaryInfo = false" />
+    </ng-template>
+  </p-dialog>
+
+  <p-dialog
+    [header]="confirmSuccess ? 'Lending Submitted' : bulkDialogHeader"
+    [(visible)]="showBulkDialog"
+    [modal]="true"
+    [draggable]="false"
+    [dismissableMask]="!confirmSuccess"
+    [closable]="!confirmSuccess"
+    [style]="{ width: '44rem' }"
+    [breakpoints]="{ '768px': '95vw' }"
+    (onHide)="closeBulkDialog()"
+  >
+    @if (!confirmSuccess) {
+      <div class="bulk-steps" aria-hidden="true">
+        <span class="bulk-step" [class.active]="bulkStep === 'allocate'">1. Allocate</span>
+        <span class="bulk-step" [class.active]="bulkStep === 'summary'">2. Summary</span>
+        <span class="bulk-step" [class.active]="bulkStep === 'confirm'">3. Confirm</span>
+      </div>
+
+      @if (bulkStep === 'allocate') {
+        <p class="bulk-lead">
+          Choose how much to invest in each selected loan. Options: $50, $100, $300, full available
+          amount, or a custom amount.
+        </p>
+
+        <div class="allocation-list">
+          @for (loan of selectedLoans; track loan.id) {
+            <article class="allocation-card">
+              <div class="allocation-head">
+                <div>
+                  <h4 class="allocation-name">{{ loan.username }}</h4>
+                  <p class="allocation-id">{{ loan.borrowerId }} · {{ loan.id }}</p>
+                </div>
+                <p-tag
+                  [value]="'Cat ' + loan.riskCategory"
+                  [severity]="riskSeverity(loan.riskCategory)"
+                />
+              </div>
+
+              <p class="availability-formula compact">
+                ${{ loan.approvedLoanAmount | number: '1.0-0' }} required −
+                ${{ fundedAmount(loan) | number: '1.0-0' }} funded =
+                <strong>${{ loan.availableFunding | number: '1.0-0' }} available</strong>
+              </p>
+
+              <div class="amount-options">
+                @for (preset of presetAmounts; track preset) {
+                  <button
+                    type="button"
+                    class="amount-chip"
+                    [class.active]="isChoiceActive(loan, preset)"
+                    [disabled]="!isPresetEnabled(loan, preset)"
+                    (click)="setAmountChoice(loan, preset)"
+                  >
+                    ${{ preset }}
+                  </button>
+                }
+                <button
+                  type="button"
+                  class="amount-chip"
+                  [class.active]="isChoiceActive(loan, 'full')"
+                  (click)="setAmountChoice(loan, 'full')"
+                >
+                  Full Available
+                </button>
+                <button
+                  type="button"
+                  class="amount-chip"
+                  [class.active]="isChoiceActive(loan, 'custom')"
+                  (click)="setAmountChoice(loan, 'custom')"
+                >
+                  Custom
+                </button>
+              </div>
+
+              @if (isChoiceActive(loan, 'custom')) {
+                <div class="custom-amount-row">
+                  <label [attr.for]="'custom-' + loan.id">Custom amount</label>
+                  <p-inputNumber
+                    [inputId]="'custom-' + loan.id"
+                    mode="currency"
+                    currency="USD"
+                    locale="en-US"
+                    [min]="0"
+                    [max]="loan.availableFunding"
+                    [ngModel]="customAmountValue(loan)"
+                    (ngModelChange)="setCustomAmount(loan, $event)"
+                    styleClass="w-full"
+                  />
+                </div>
+              }
+
+              <div class="allocation-selected">
+                Your investment:
+                <strong>${{ allocationAmount(loan) | number: '1.0-2' }}</strong>
+              </div>
+              @if (allocationError(loan); as err) {
+                <p class="allocation-error">{{ err }}</p>
+              }
+            </article>
+          }
+        </div>
+
+        @if (!canAffordTotal && totalLendingAmount > 0) {
+          <p class="bulk-warning">
+            Total allocation (${{ totalLendingAmount | number: '1.0-2' }}) exceeds your available
+            balance (${{ investorBalance | number: '1.0-2' }}).
+          </p>
+        }
+      }
+
+      @if (bulkStep === 'summary') {
+        <div class="balance-panel">
+          <div>
+            <span class="stat-label">Available Balance</span>
+            <p class="balance-value">${{ investorBalance | number: '1.0-2' }}</p>
+          </div>
+          <div>
+            <span class="stat-label">Total Required</span>
+            <p class="balance-value required">${{ totalLendingAmount | number: '1.0-2' }}</p>
+          </div>
+          <div>
+            <span class="stat-label">Balance After</span>
+            <p
+              class="balance-value"
+              [class.negative]="remainingBalance < 0"
+            >
+              ${{ remainingBalance | number: '1.0-2' }}
+            </p>
+          </div>
+        </div>
+
+        <div class="summary-loan-list">
+          @for (loan of selectedLoans; track loan.id) {
+            <div class="summary-loan-row">
+              <div>
+                <strong>{{ loan.username }}</strong>
+                <span>{{ loan.borrowerId }}</span>
+              </div>
+              <div class="summary-loan-amounts">
+                <span>Invest ${{ allocationAmount(loan) | number: '1.0-2' }}</span>
+                <span class="muted">
+                  Est. repay ${{ investRepayment(loan, allocationAmount(loan)) | number: '1.0-2' }}
+                </span>
+              </div>
+            </div>
+          }
+        </div>
+
+        <dl class="summary-stats dialog-stats">
+          <div class="summary-stat">
+            <dt>Total Investment Amount</dt>
+            <dd>${{ totalLendingAmount | number: '1.0-2' }}</dd>
+          </div>
+          <div class="summary-stat">
+            <dt>Total Repayment Amount</dt>
+            <dd>${{ totalRepaymentAmount | number: '1.0-2' }}</dd>
+          </div>
+          <div class="summary-stat">
+            <dt>Selected Borrowers</dt>
+            <dd>{{ selectedCount }}</dd>
+          </div>
+        </dl>
+        <p class="summary-note">Total Repayment Amount mentioned above is inclusive of Fees.</p>
+      }
+
+      @if (bulkStep === 'confirm') {
+        <p class="bulk-lead">
+          Review every loan allocation below before confirming your bulk lending.
+        </p>
+
+        <div class="confirm-list">
+          @for (loan of selectedLoans; track loan.id) {
+            <div class="confirm-row">
+              <div>
+                <strong>{{ loan.username }}</strong>
+                <p class="allocation-id">
+                  {{ loan.id }} · Available ${{ loan.availableFunding | number: '1.0-0' }}
+                </p>
+              </div>
+              <strong class="confirm-amount">${{ allocationAmount(loan) | number: '1.0-2' }}</strong>
+            </div>
+          }
+        </div>
+
+        <dl class="summary-stats dialog-stats">
+          <div class="summary-stat">
+            <dt>Available Balance</dt>
+            <dd>${{ investorBalance | number: '1.0-2' }}</dd>
+          </div>
+          <div class="summary-stat">
+            <dt>Total Amount Required</dt>
+            <dd>${{ totalLendingAmount | number: '1.0-2' }}</dd>
+          </div>
+          <div class="summary-stat">
+            <dt>Balance After Confirmation</dt>
+            <dd>${{ remainingBalance | number: '1.0-2' }}</dd>
+          </div>
+        </dl>
+
+        <label class="summary-review" for="bulk-lending-review">
+          <p-checkbox
+            inputId="bulk-lending-review"
+            [(ngModel)]="reviewedDetails"
+            [binary]="true"
+            [disabled]="investSubmitting"
+          />
+          <span>
+            By opting for manual bulk lending, I have reviewed all the details of all the selected
+            borrowers.
+          </span>
+        </label>
+
+        @if (investError) {
+          <p class="m-0 mt-3 text-sm text-red-600">{{ investError }}</p>
+        }
+      }
+    } @else {
+      <div class="bulk-success">
+        <i class="pi pi-check-circle"></i>
+        <h3>Investment submitted</h3>
+        <p>
+          You invested
+          <strong>${{ submittedTotal | number: '1.0-2' }}</strong>
+          across {{ submittedCount }} loan{{ submittedCount === 1 ? '' : 's' }}.
+          They are under Investments → Pending Approval until platform admin approval.
+        </p>
+      </div>
+    }
+
+    <ng-template pTemplate="footer">
+      @if (confirmSuccess) {
+        <p-button
+          label="View Investments"
+          [outlined]="true"
+          (onClick)="goToInvestments()"
+        />
+        <p-button label="Done" (onClick)="finishBulkLending()" />
+      } @else if (bulkStep === 'allocate') {
+        <p-button label="Cancel" [text]="true" severity="secondary" (onClick)="closeBulkDialog()" />
+        <p-button
+          label="Continue to Summary"
+          [disabled]="!canProceedFromAllocate"
+          (onClick)="goToBulkStep('summary')"
+        />
+      } @else if (bulkStep === 'summary') {
+        <p-button label="Back" [text]="true" severity="secondary" (onClick)="goToBulkStep('allocate')" />
+        <p-button label="Continue to Confirm" (onClick)="goToBulkStep('confirm')" />
+      } @else {
+        <p-button
+          label="Back"
+          [text]="true"
+          severity="secondary"
+          [disabled]="investSubmitting"
+          (onClick)="goToBulkStep('summary')"
+        />
+        <p-button
+          label="Confirm Lending"
+          [loading]="investSubmitting"
+          [disabled]="!reviewedDetails || !canProceedFromAllocate || investSubmitting"
+          (onClick)="confirmBulkLending()"
+        />
+      }
+    </ng-template>
+  </p-dialog>
+</div>

@@ -1,0 +1,19 @@
+<div class="detail-page portfolio">
+  <app-detail-page-header [title]="title" [subtitle]="subtitle" />
+
+  <p-tabs [(value)]="activeTab" class="portfolio-tabs">
+    <p-tablist>
+      @for (p of portfolios; track p.value) {
+        <p-tab [value]="p.value">{{ p.label }}</p-tab>
+      }
+    </p-tablist>
+
+    <p-tabpanels>
+      @for (p of portfolios; track p.value) {
+        <p-tabpanel [value]="p.value">
+          <app-portfolio-panel [portfolio]="p.data" />
+        </p-tabpanel>
+      }
+    </p-tabpanels>
+  </p-tabs>
+</div>

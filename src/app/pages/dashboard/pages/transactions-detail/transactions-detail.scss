@@ -1,0 +1,27 @@
+﻿.detail-page {
+  max-width: 72rem;
+}
+
+.panel {
+  border-radius: 1rem;
+  border: 1px solid rgba(0, 153, 227, 0.14);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.78), rgba(234, 247, 254, 0.55));
+  box-shadow: 0 8px 24px rgba(0, 153, 227, 0.06);
+}
+
+:host ::ng-deep .detail-table {
+  .p-datatable-thead > tr > th {
+    background: rgba(234, 247, 254, 0.85);
+    color: #334155;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-color: #9bdcf9;
+  }
+
+  .p-datatable-tbody > tr > td {
+    border-color: #cdeefc;
+    font-size: 0.875rem;
+  }
+}

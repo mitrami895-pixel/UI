@@ -1,0 +1,293 @@
+<div class="detail-page investment-plans">
+  <p-toast position="bottom-center" styleClass="plan-toast" [breakpoints]="{ '640px': { width: '92vw' } }" />
+
+  @if (loading()) {
+    <app-loader [overlay]="true" />
+  }
+  @if (submitting) {
+    <app-loader [overlay]="true" />
+  }
+
+  <app-detail-page-header [title]="title" [subtitle]="subtitle" />
+
+  @if (!loading() && !plan()) {
+    <div class="panel empty-state mb-4 p-6 text-center">
+      <i class="pi pi-inbox empty-icon"></i>
+      <p class="m-0 mt-3 font-semibold text-slate-800">No investment plans available</p>
+      <p class="mt-1 m-0 text-sm text-slate-500">Please try again later.</p>
+    </div>
+  } @else if (!loading() && plan()) {
+    <!-- Amount -->
+    <section class="panel amount-panel mb-4 p-4">
+      <div class="amount-panel-head">
+        <div>
+          <p class="panel-title">Investment Amount</p>
+          <p class="mt-1 m-0 text-sm text-slate-500">Drag or tap to choose.</p>
+        </div>
+        <p class="amount-value">
+          {{ amount() | currency: 'USD' : 'symbol' : '1.0-0' }}
+        </p>
+      </div>
+
+      <div class="slider-wrap">
+        <p-slider
+          [min]="0"
+          [max]="sliderMax()"
+          [step]="1"
+          [ngModel]="amountIndex()"
+          (ngModelChange)="selectAmount($event)"
+          styleClass="amount-slider"
+        />
+        <div class="amount-chips">
+          @for (m of markers(); track plan()!.id + m.value) {
+            <button
+              type="button"
+              class="amount-chip"
+              [class.active]="m.index === amountIndex()"
+              (click)="selectAmount(m.index)"
+            >
+              {{ m.value | currency: 'USD' : 'symbol' : '1.0-0' }}
+            </button>
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Select tenure / plan -->
+    <section class="mb-4 panel p-4">
+      <p class="section-title">Select Tenure</p>
+      <p class="mt-1 mb-3 text-sm text-slate-500">
+        Plans start collapsed — click a row to expand and select (3 / 6 / 12 months).
+      </p>
+
+      <p-accordion
+        [value]="activePlanPanel()"
+        (valueChange)="onPlanPanelChange($event)"
+        class="plan-accordion"
+      >
+        @for (p of plans(); track p.id) {
+          <p-accordion-panel
+            [value]="p.id"
+            [class.plan-selected]="p.id === selectedPlanId()"
+          >
+            <p-accordion-header>
+              <i [class]="p.icon + ' plan-acc-icon'"></i>
+              {{ p.name }}
+              — {{ p.tenures[0].months }} months
+              — {{ p.tenures[0].rate | number: '1.2-2' }}% / day
+            </p-accordion-header>
+            <p-accordion-content>
+              <p class="plan-tagline">{{ p.tagline }}</p>
+              <dl class="plan-facts">
+                <div>
+                  <dt>Amounts</dt>
+                  <dd>
+                    {{ p.amounts[0] | currency: 'USD' : 'symbol' : '1.0-0' }} –
+                    {{ p.amounts[p.amounts.length - 1] | currency: 'USD' : 'symbol' : '1.0-0' }}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Tenure</dt>
+                  <dd>{{ p.tenures[0].months }} months</dd>
+                </div>
+                <div>
+                  <dt>Daily rate</dt>
+                  <dd>{{ p.tenures[0].rate | number: '1.2-2' }}% / day</dd>
+                </div>
+                <div>
+                  <dt>Installments</dt>
+                  <dd>
+                    <span class="freq-pill" [class.daily]="p.frequency === 'Daily'">{{ p.frequency }}</span>
+                  </dd>
+                </div>
+              </dl>
+              <p-button
+                label="Select this plan"
+                icon="pi pi-check"
+                size="small"
+                styleClass="mt-3"
+                (onClick)="selectPlan(p.id); $event.stopPropagation()"
+              />
+            </p-accordion-content>
+          </p-accordion-panel>
+        }
+      </p-accordion>
+    </section>
+
+    <!-- 3. Daily interest rate -->
+    <section class="mb-4">
+      <p class="section-title">Daily Interest Rate</p>
+
+      <div class="rate-grid">
+        <div class="panel rate-card">
+          <span class="stat-label">Interest Rate (% / day)</span>
+          <p class="rate-value">{{ tenure().rate | number: '1.2-2' }}<span>% / day</span></p>
+          <p class="meta-note">
+            Daily rate for {{ plan()!.name }} · {{ tenure().months }} months · {{ plan()!.frequency }} installments.
+          </p>
+          <div class="rate-list">
+            @for (p of plans(); track p.id) {
+              <div class="rate-row" [class.active]="p.id === selectedPlanId()">
+                <span>{{ p.name }}</span>
+                <strong>{{ p.tenures[0].rate | number: '1.2-2' }}% / day · {{ p.tenures[0].months }} mo</strong>
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="panel rate-card">
+          <span class="stat-label">Historical Loan Performance</span>
+          <div class="perf-stats">
+            <div>
+              <p class="perf-value">{{ plan()!.performance.avgReturn }}%</p>
+              <span class="meta-note">Avg. realised return</span>
+            </div>
+            <div>
+              <p class="perf-value">{{ plan()!.performance.onTimeRate }}%</p>
+              <span class="meta-note">On-time repayments</span>
+            </div>
+            <div>
+              <p class="perf-value">{{ plan()!.performance.loansFunded | number }}</p>
+              <span class="meta-note">Loans funded</span>
+            </div>
+          </div>
+
+          <div class="bars" aria-label="Sample quarterly realised return">
+            @for (q of plan()!.performance.quarterly; track q.label) {
+              <div class="bar-col">
+                <span class="bar-value">{{ q.value }}%</span>
+                <div class="bar" [style.height.%]="barHeight(plan()!, q.value)"></div>
+                <span class="bar-label">{{ q.label }}</span>
+              </div>
+            }
+          </div>
+          <p class="meta-note">Sample data · realised annual return by quarter.</p>
+        </div>
+
+        <div class="panel rate-card illustration">
+          <span class="stat-label">Expected Return Illustration</span>
+          <div class="illus-split" aria-hidden="true">
+            <div class="illus-principal" [style.width.%]="illustration().principalShare"></div>
+          </div>
+          <div class="illus-legend">
+            <span><i class="dot dot-principal"></i> Principal</span>
+            <span><i class="dot dot-interest"></i> Interest</span>
+          </div>
+
+          <ul class="illus-list">
+            <li>
+              <span>Investment</span>
+              <strong>{{ illustration().principal | currency: 'USD' : 'symbol' : '1.0-0' }}</strong>
+            </li>
+            <li>
+              <span>Estimated interest</span>
+              <strong class="text-paid">+{{ illustration().interest | currency: 'USD' : 'symbol' : '1.2-2' }}</strong>
+            </li>
+            <li class="total">
+              <span>Estimated total return</span>
+              <strong>{{ illustration().total | currency: 'USD' : 'symbol' : '1.2-2' }}</strong>
+            </li>
+          </ul>
+
+          <div class="installment-box">
+            <span class="stat-label">{{ plan()!.frequency }} installment</span>
+            <p class="installment-value">
+              ≈ {{ illustration().installmentAmount | currency: 'USD' : 'symbol' : '1.2-2' }}
+              <span>× {{ illustration().installments }} {{ plan()!.frequency === 'Daily' ? 'days' : 'months' }}</span>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="plan-cta-bar">
+        <div class="plan-cta-meta">
+          <span class="stat-label">Available Balance</span>
+          <p class="plan-cta-balance">{{ investorBalance() | currency: 'USD' : 'symbol' : '1.2-2' }}</p>
+          @if (!canAfford()) {
+            <p class="plan-cta-error">Selected amount exceeds your available balance.</p>
+          }
+        </div>
+        <p-button
+          label="Invest Now"
+          icon="pi pi-plus"
+          styleClass="plan-add-btn"
+          [disabled]="!canAfford()"
+          (onClick)="openConfirm()"
+        />
+      </div>
+
+      <div class="disclaimer">
+        <i class="pi pi-info-circle"></i>
+        <p>
+          All rates, historical figures and return illustrations on this page are sample values for demonstration.
+          Historical performance is not a guarantee of future returns. Actual returns may vary and capital is at risk.
+        </p>
+      </div>
+    </section>
+  }
+
+  <p-dialog
+    [(visible)]="showConfirm"
+    [modal]="true"
+    [draggable]="false"
+    [resizable]="false"
+    [style]="{ width: 'min(92vw, 28rem)' }"
+    [header]="submitSuccess ? 'Submitted' : 'Confirm Plan Investment'"
+  >
+    @if (!submitSuccess) {
+      <div class="confirm-body">
+        <dl class="confirm-stats">
+          <div>
+            <dt>Plan</dt>
+            <dd>{{ plan()?.name }}</dd>
+          </div>
+          <div>
+            <dt>Amount</dt>
+            <dd>{{ amount() | currency: 'USD' : 'symbol' : '1.0-0' }}</dd>
+          </div>
+          <div>
+            <dt>Tenure</dt>
+            <dd>{{ tenure().months }} months · {{ tenure().rate | number: '1.2-2' }}% / day</dd>
+          </div>
+          <div>
+            <dt>Est. total return</dt>
+            <dd>{{ illustration().total | currency: 'USD' : 'symbol' : '1.2-2' }}</dd>
+          </div>
+        </dl>
+        <p class="confirm-note">
+          This will be added under Plan History as <strong>Pending Approval</strong> until platform admin approval.
+        </p>
+        <label class="confirm-review" for="plan-review">
+          <input id="plan-review" type="checkbox" [(ngModel)]="reviewedDetails" [disabled]="submitting" />
+          <span>I have reviewed the selected plan, amount and tenure.</span>
+        </label>
+        @if (submitError) {
+          <p class="plan-cta-error">{{ submitError }}</p>
+        }
+      </div>
+    } @else {
+      <div class="confirm-success">
+        <i class="pi pi-check-circle"></i>
+        <h3>Plan added</h3>
+        <p>
+          Your investment is under <strong>Plan History → Pending Approval</strong>.
+        </p>
+      </div>
+    }
+
+    <ng-template pTemplate="footer">
+      @if (submitSuccess) {
+        <p-button label="View Plan History" [outlined]="true" routerLink="/app/page/plan-history" (onClick)="finishSuccess()" />
+        <p-button label="Done" (onClick)="finishSuccess()" />
+      } @else {
+        <p-button label="Cancel" [text]="true" severity="secondary" [disabled]="submitting" (onClick)="closeConfirm()" />
+        <p-button
+          label="Confirm Add"
+          [loading]="submitting"
+          [disabled]="!reviewedDetails || !canAfford() || submitting"
+          (onClick)="confirmAddPlan()"
+        />
+      }
+    </ng-template>
+  </p-dialog>
+</div>

@@ -1,0 +1,17 @@
+.hero-section {
+    background-color: transparent;
+    color: #0f172a;
+}
+
+.hero-gradient-text {
+    background: linear-gradient(120deg, #6366f1, #2563eb 50%, #0ea5e9);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.hero-dashboard {
+    box-shadow:
+        0 16px 40px rgba(79, 70, 229, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}

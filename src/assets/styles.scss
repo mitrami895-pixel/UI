@@ -1,0 +1,78 @@
+/* You can add global styles to this file, and also import other style files */
+@use './tailwind.css';
+@use './layout/layout.scss';
+@use 'primeicons/primeicons.css';
+@use './media/demo.scss';
+
+.logo-image {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+}
+.logo-image-after-login{
+    width: auto;
+    height: 3rem;
+    border-radius: 0;
+    object-fit: contain;
+}
+
+/* Global glass surfaces for common PrimeNG / panel shells */
+.p-card,
+.p-panel,
+.p-drawer,
+.p-dialog,
+.p-popover,
+.p-menu,
+.p-tieredmenu,
+.p-overlaypanel {
+    background: var(--glass-bg-strong) !important;
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border-color: var(--glass-border-soft) !important;
+    box-shadow: var(--glass-shadow);
+}
+
+.p-datatable .p-datatable-header,
+.p-datatable .p-datatable-thead > tr > th {
+    background: rgba(238, 242, 255, 0.65) !important;
+}
+
+.p-button.p-button-outlined {
+    backdrop-filter: blur(8px);
+}
+
+/* Register WhatsApp country panel (appendTo=body) */
+.register-country-panel.p-select-overlay,
+.register-country-panel {
+  min-width: 18rem !important;
+}
+
+.register-country-panel .flag {
+  width: 1.35rem !important;
+  height: 0.95rem !important;
+  flex-shrink: 0;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.08);
+  background-size: 100% !important;
+}
+
+.register-country-panel .register-country-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.register-country-panel .register-country-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.register-country-panel .register-country-dial-muted {
+  margin-left: auto;
+  color: #64748b;
+  white-space: nowrap;
+}

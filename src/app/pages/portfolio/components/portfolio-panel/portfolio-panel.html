@@ -1,0 +1,142 @@
+<!-- Portfolio Summary -->
+<section class="summary-grid mb-4">
+  @for (card of summaryCards(); track card.label) {
+    <div class="panel summary-card">
+      <div class="summary-top">
+        <span class="stat-label">{{ card.label }}</span>
+        <span class="summary-icon tone-{{ card.tone }}"><i [class]="card.icon"></i></span>
+      </div>
+      <p class="summary-value">{{ card.value | currency: 'USD' : 'symbol' : '1.0-0' }}</p>
+    </div>
+  }
+</section>
+
+<!-- Active / Closed loans -->
+<div class="panel p-4">
+  <p-tabs [value]="section()" (valueChange)="section.set($any($event))">
+    <p-tablist>
+      <p-tab value="active">
+        Active Loans <span class="tab-count">{{ activeLoans().length }}</span>
+      </p-tab>
+      <p-tab value="closed">
+        Closed Loans <span class="tab-count">{{ closedLoans().length }}</span>
+      </p-tab>
+    </p-tablist>
+
+    <p-tabpanels>
+      <!-- Active Loans -->
+      <p-tabpanel value="active">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <p class="m-0 text-sm text-slate-500">
+            @if (showAll()) {
+              Showing all {{ activeLoans().length }} active loans.
+            } @else {
+              Latest {{ visibleActiveLoans().length }} of {{ activeLoans().length }} ongoing, performing loans.
+            }
+          </p>
+          @if (activeLoans().length > latestCount) {
+            <p-button
+              [label]="showAll() ? 'Show Less' : 'View All'"
+              [icon]="showAll() ? 'pi pi-angle-up' : 'pi pi-angle-right'"
+              iconPos="right"
+              [text]="true"
+              size="small"
+              (onClick)="showAll.set(!showAll())"
+            />
+          }
+        </div>
+
+        @if (visibleActiveLoans().length) {
+          <div class="loan-grid">
+            @for (loan of visibleActiveLoans(); track loan.id) {
+              <article class="loan-card">
+                <div class="loan-card-header">
+                  <div class="min-w-0">
+                    <p class="borrower-name">{{ loan.borrowerName }}</p>
+                    <p class="borrower-id">{{ loan.borrowerId }}</p>
+                  </div>
+                  <p-tag [value]="loan.status" [severity]="severity(loan.status)" />
+                </div>
+
+                <div class="loan-stats">
+                  <div>
+                    <span class="stat-label">Loan Amount</span>
+                    <p class="stat-value">{{ loan.loanAmount | currency: 'USD' : 'symbol' : '1.0-0' }}</p>
+                  </div>
+                  <div>
+                    <span class="stat-label">Interest (p.a.)</span>
+                    <p class="stat-value">{{ loan.interestRate }}%</p>
+                  </div>
+                  <div>
+                    <span class="stat-label">Principal Outstanding</span>
+                    <p class="stat-value">{{ loan.principalOutstanding | currency: 'USD' : 'symbol' : '1.0-0' }}</p>
+                  </div>
+                  <div>
+                    <span class="stat-label">Next Payment</span>
+                    <p class="stat-value">{{ loan.nextPaymentDate | date: 'dd MMM yyyy' }}</p>
+                  </div>
+                </div>
+
+                <p-button
+                  label="View Details"
+                  size="small"
+                  [outlined]="true"
+                  styleClass="w-full"
+                  [routerLink]="['/app/page/loan-details', loan.id]"
+                />
+              </article>
+            }
+          </div>
+        } @else {
+          <div class="empty-state">
+            <i class="pi pi-inbox"></i>
+            <p>No active loans in this portfolio.</p>
+          </div>
+        }
+      </p-tabpanel>
+
+      <!-- Closed Loans -->
+      <p-tabpanel value="closed">
+        @if (closedLoans().length) {
+          <div class="loan-grid">
+            @for (loan of closedLoans(); track loan.id) {
+              <article class="loan-card">
+                <div class="loan-card-header">
+                  <div class="min-w-0">
+                    <p class="borrower-name">{{ loan.borrowerName }}</p>
+                    <p class="borrower-id">{{ loan.borrowerId }}</p>
+                  </div>
+                  <p-tag [value]="loan.status" [severity]="severity(loan.status)" />
+                </div>
+
+                <div class="loan-stats">
+                  <div>
+                    <span class="stat-label">Original Principal</span>
+                    <p class="stat-value">{{ loan.loanAmount | currency: 'USD' : 'symbol' : '1.0-0' }}</p>
+                  </div>
+                  <div>
+                    <span class="stat-label">Total Received</span>
+                    <p class="stat-value">{{ loan.totalReceived | currency: 'USD' : 'symbol' : '1.0-0' }}</p>
+                  </div>
+                  <div>
+                    <span class="stat-label">Interest Earned</span>
+                    <p class="stat-value text-paid">{{ loan.interestEarned | currency: 'USD' : 'symbol' : '1.0-0' }}</p>
+                  </div>
+                  <div>
+                    <span class="stat-label">Closure Date</span>
+                    <p class="stat-value">{{ loan.closureDate | date: 'dd MMM yyyy' }}</p>
+                  </div>
+                </div>
+              </article>
+            }
+          </div>
+        } @else {
+          <div class="empty-state">
+            <i class="pi pi-inbox"></i>
+            <p>No closed loans in this portfolio.</p>
+          </div>
+        }
+      </p-tabpanel>
+    </p-tabpanels>
+  </p-tabs>
+</div>

@@ -1,0 +1,39 @@
+:host {
+  display: contents;
+}
+
+:host ::ng-deep .tx-viewall-btn {
+  font-weight: 700;
+  background: #0099e3;
+  border-color: #0099e3;
+  color: #ffffff;
+
+  &:hover {
+    background: #0088cc !important;
+    border-color: #0088cc !important;
+    color: #ffffff !important;
+  }
+}
+
+:host ::ng-deep .dash-table.p-datatable {
+  .p-datatable-thead > tr > th {
+    background: linear-gradient(90deg, #eaf7fe, #dbeafe);
+    color: #334155;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    border-color: #9bdcf9;
+    padding: 0.85rem 1rem;
+  }
+
+  .p-datatable-tbody > tr > td {
+    border-color: #cdeefc;
+    padding: 0.9rem 1rem;
+    font-size: 0.875rem;
+  }
+
+  .p-datatable-tbody > tr:hover {
+    background: rgba(234, 247, 254, 0.65);
+  }
+}

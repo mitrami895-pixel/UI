@@ -1,0 +1,99 @@
+<div class="detail-page pay-in-page">
+  <div class="payin-header">
+    <app-detail-page-header
+      title="Pay-in"
+      subtitle="Add funds to your lending wallet with USDT."
+    />
+    <p-button
+      label="View all"
+      icon="pi pi-arrow-right"
+      iconPos="right"
+      styleClass="payin-payout-btn"
+      routerLink="/app/detail/transactions"
+    />
+  </div>
+
+  <div class="payin-layout">
+    <article class="payin-card qr-card">
+      <div class="qr-badge-row">
+        <p-tag [value]="asset" severity="success" />
+        <p-tag [value]="network + ' Network'" severity="info" />
+      </div>
+
+      <h2 class="qr-title">Scan to Pay-in</h2>
+      <p class="qr-subtitle">
+        Send USDT on the {{ network }} network to the address below. Funds appear in your Available
+        to Lend balance after confirmation.
+      </p>
+
+      <div class="qr-frame">
+        <img
+          class="qr-image"
+          [src]="qrImageUrl"
+          [alt]="'USDT ' + network + ' pay-in QR code'"
+          width="280"
+          height="280"
+        />
+      </div>
+
+      <div class="address-block">
+        <span class="address-label">Wallet address</span>
+        <p class="address-value">{{ walletAddress }}</p>
+        <p-button
+          [label]="copied ? 'Copied' : 'Copy Address'"
+          [icon]="copied ? 'pi pi-check' : 'pi pi-copy'"
+          styleClass="w-full copy-address-btn"
+          (onClick)="copyAddress()"
+        />
+      </div>
+    </article>
+
+    <div class="payin-side">
+      <article class="payin-card">
+        <h3 class="side-title">How to Pay-in</h3>
+        <ol class="steps-list">
+          <li>
+            Open your crypto wallet and choose <strong>USDT</strong>.
+          </li>
+          <li>
+            Select the <strong>{{ network }}</strong> network only.
+          </li>
+          <li>
+            Scan the QR code or paste the wallet address.
+          </li>
+          <li>
+            Enter the amount (minimum ${{ minPayIn }}) and confirm the transfer.
+          </li>
+          <li>
+            Wait for network confirmation — balance updates automatically.
+          </li>
+        </ol>
+      </article>
+
+      <article class="payin-card tips-card">
+        <h3 class="side-title">Important</h3>
+        <ul class="tips-list">
+          <li>Send <strong>USDT</strong> only — other tokens may be lost.</li>
+          <li>Use <strong>{{ network }}</strong> only — wrong network funds cannot be recovered.</li>
+          <li>Minimum pay-in amount is <strong>${{ minPayIn }} USDT</strong>.</li>
+          <li>Network fees are paid from your sending wallet.</li>
+        </ul>
+      </article>
+
+      <article class="payin-card summary-card">
+        <div class="summary-row">
+          <span>Asset</span>
+          <strong>{{ asset }}</strong>
+        </div>
+        <div class="summary-row">
+          <span>Network</span>
+          <strong>{{ network }}</strong>
+        </div>
+        <div class="summary-row">
+          <span>Minimum</span>
+          <strong>${{ minPayIn }} USDT</strong>
+        </div>
+      </article>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,106 @@
+<div class="detail-page investments">
+  @if (loading) {
+    <app-loader [overlay]="true" label="Loading investments…" />
+  }
+
+  <app-detail-page-header [title]="title" [subtitle]="subtitle">
+    <p-button
+      headerActions
+      label="View Returns"
+      [outlined]="true"
+      (onClick)="navigateToReturns()"
+    />
+  </app-detail-page-header>
+
+  <div class="panel p-4">
+    <p-tabs [(value)]="activeTab" scrollable>
+      <p-tablist>
+        @for (tab of tabs; track tab.value) {
+          <p-tab [value]="tab.value">
+            {{ tab.label }}
+            <span class="tab-count">{{ investmentsFor(tab.status).length }}</span>
+          </p-tab>
+        }
+      </p-tablist>
+
+      <p-tabpanels>
+        @for (tab of tabs; track tab.value) {
+          <p-tabpanel [value]="tab.value">
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <p class="m-0 text-sm text-slate-500">{{ tab.description }}</p>
+              <p class="m-0 text-sm text-slate-600">
+                Total: <strong>{{ totalFor(tab.status) | currency: 'USD' : 'symbol' : '1.0-0' }}</strong>
+              </p>
+            </div>
+
+            @if (investmentsFor(tab.status).length === 0) {
+              <div class="empty-state p-5 text-center">
+                <i class="pi pi-inbox empty-icon"></i>
+                <p class="mt-2 mb-0 text-sm text-slate-500">{{ tab.emptyMessage }}</p>
+              </div>
+            } @else {
+              <div class="loan-grid">
+                @for (item of investmentsFor(tab.status); track item.id) {
+                  <article class="loan-card">
+                    <div class="loan-card-header">
+                      <div>
+                        <p class="borrower-name">{{ item.borrowerName }}</p>
+                        <p class="loan-id">{{ item.id }} · {{ item.borrowerId }}</p>
+                      </div>
+                      <p-tag [value]="item.status" [severity]="tab.severity" />
+                    </div>
+
+                    <div class="loan-stats">
+                      <div>
+                        <span class="stat-label">Amount</span>
+                        <p class="stat-value">{{ item.amount | currency: 'USD' : 'symbol' : '1.0-0' }}</p>
+                      </div>
+                      <div>
+                        <span class="stat-label">Interest</span>
+                        <p class="stat-value">{{ item.interestRate }}%</p>
+                      </div>
+                      <div>
+                        <span class="stat-label">Tenure</span>
+                        <p class="stat-value">{{ item.tenureMonths }} mo</p>
+                      </div>
+                      <div>
+                        <span class="stat-label">Start Date</span>
+                        <p class="stat-value">{{ item.startDate | date: 'dd MMM yyyy' }}</p>
+                      </div>
+                    </div>
+
+                    @if (tab.status === 'Active' || tab.status === 'Finished') {
+                      <div>
+                        <div class="progress-track">
+                          <div class="progress-fill" [style.width.%]="progress(item)"></div>
+                        </div>
+                        <span class="progress-label">
+                          {{ item.repaidAmount | currency: 'USD' : 'symbol' : '1.0-0' }} repaid ·
+                          {{ progress(item) }}%
+                        </span>
+                      </div>
+                    }
+
+                    @if (item.keyDate) {
+                      <p class="key-date">
+                        {{ tab.dateLabel }}: <strong>{{ item.keyDate | date: 'dd MMM yyyy' }}</strong>
+                      </p>
+                    }
+
+                    <p-button
+                      label="View Details"
+                      size="small"
+                      [outlined]="true"
+                      styleClass="w-full"
+                      [routerLink]="['/app/page/loan-details', item.id]"
+                    />
+                  </article>
+                }
+              </div>
+            }
+          </p-tabpanel>
+        }
+      </p-tabpanels>
+    </p-tabs>
+  </div>
+</div>

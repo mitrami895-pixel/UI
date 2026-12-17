@@ -1,0 +1,67 @@
+<div class="menu-shell">
+  <div class="flex items-center justify-between px-4 py-3 mb-2 border-b border-surface-200 dark:border-surface-700 lg:hidden shrink-0">
+    <span class="flex items-center gap-2 min-w-0">
+        <img src="" alt="{{ 'Logo' | translate }}" class="h-6 w-6 shrink-0" />
+        <span class="font-semibold text-lg truncate text-surface-900 dark:text-surface-0">Crediluxa</span>
+    </span>
+    <button
+        type="button"
+        class="menu-close-btn"
+        (click)="closeMenu()"
+        [attr.aria-label]="'Close menu' | translate"
+    >
+        <span class="menu-svg" [innerHTML]="closeSvg"></span>
+    </button>
+  </div>
+
+  <div class="menu-scroll">
+    <ul class="layout-menu">
+        <ng-container *ngFor="let item of model; let i = index">
+            <li app-menuitem *ngIf="!item.separator" [item]="item" [index]="i" [root]="true"></li>
+            <li *ngIf="item.separator" class="menu-separator"></li>
+        </ng-container>
+    </ul>
+  </div>
+
+  <div class="menu-footer-actions">
+    <button
+        type="button"
+        class="menu-notifications-trigger"
+        (click)="openNotifications()"
+        [attr.aria-label]="'Notifications' | translate"
+    >
+        <span class="menu-notifications-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10.268 21a2 2 0 0 0 3.464 0" />
+                <path d="M22 8c0-2.3-.8-4.3-2-6" />
+                <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" />
+                <path d="M4 2C2.8 3.7 2 5.7 2 8" />
+            </svg>
+        </span>
+        <span class="menu-notifications-label truncate">{{ 'Notifications' | translate }}</span>
+        @if (unreadBadge > 0) {
+            <span class="menu-notifications-badge">{{ unreadBadge }}</span>
+        }
+        <i class="pi pi-chevron-right text-surface-400 text-xs" aria-hidden="true"></i>
+    </button>
+
+    <button
+        type="button"
+        class="menu-profile-trigger"
+        (click)="openProfile()"
+        [attr.aria-label]="'Profile' | translate"
+    >
+        <img
+          src="assets/media/images/app-menu/user-profile.png"
+          alt=""
+          class="menu-profile-avatar"
+          aria-hidden="true"
+        />
+        <div class="flex flex-col flex-1 min-w-0 text-left">
+            <span class="menu-profile-name truncate" [attr.title]="userName">{{ shortUserName }}</span>
+            <span class="menu-profile-meta truncate">Basic User</span>
+        </div>
+        <i class="pi pi-chevron-right text-surface-400 text-xs" aria-hidden="true"></i>
+    </button>
+  </div>
+</div>

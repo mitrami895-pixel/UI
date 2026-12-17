@@ -1,0 +1,68 @@
+<section class="col-span-12">
+  <div class="mb-3 flex flex-wrap items-end justify-between gap-2">
+    <div>
+      <h2 class="m-0 text-base font-semibold text-slate-800 sm:text-lg">Recent Transactions</h2>
+      <p class="mt-1 m-0 text-xs text-slate-500 sm:text-sm">
+        Latest pay-in, pay-out, interest, and referral credits
+      </p>
+    </div>
+    <p-button
+      label="View all"
+      icon="pi pi-arrow-right"
+      iconPos="right"
+      styleClass="tx-viewall-btn"
+      routerLink="/app/detail/transactions"
+    />
+  </div>
+
+  <div class="overflow-hidden rounded-2xl border border-brand-100 bg-gradient-to-b from-brand-50/80 to-white shadow-sm">
+    <div class="hidden md:block">
+      <p-table [value]="transactions" styleClass="dash-table" [tableStyle]="{ 'min-width': '100%' }">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>Type</th>
+            <th>Amount</th>
+            <th>Date</th>
+            <th>Transaction ID</th>
+            <th>Status</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-row>
+          <tr>
+            <td>
+              <span class="font-medium text-slate-800">{{ displayType(row.type) }}</span>
+            </td>
+            <td [ngClass]="amountClass(row.type)" class="font-semibold">
+              {{ amountPrefix(row.type) }}${{ row.amount | number: '1.2-2' }}
+            </td>
+            <td class="text-slate-600">{{ row.date }}</td>
+            <td class="font-mono text-xs text-slate-500">{{ row.id }}</td>
+            <td>
+              <p-tag [value]="row.status" [severity]="statusSeverity(row.status)" />
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+
+    <div class="flex flex-col gap-3 p-3 md:hidden">
+      @for (row of transactions; track row.id) {
+        <article class="rounded-xl border border-brand-100 bg-gradient-to-br from-brand-50/90 to-sky-50/70 p-3.5">
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <p class="m-0 truncate text-sm font-semibold text-slate-800">{{ displayType(row.type) }}</p>
+              <p class="mt-0.5 m-0 font-mono text-[11px] text-slate-500">{{ row.id }}</p>
+            </div>
+            <p-tag [value]="row.status" [severity]="statusSeverity(row.status)" />
+          </div>
+          <div class="mt-3 flex items-center justify-between gap-2">
+            <span class="text-xs text-slate-500">{{ row.date }}</span>
+            <span class="text-sm font-bold" [ngClass]="amountClass(row.type)">
+              {{ amountPrefix(row.type) }}${{ row.amount | number: '1.2-2' }}
+            </span>
+          </div>
+        </article>
+      }
+    </div>
+  </div>
+</section>

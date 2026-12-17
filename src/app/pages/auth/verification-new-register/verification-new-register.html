@@ -1,0 +1,182 @@
+<div class="verify-page flex min-h-screen w-full items-center justify-center overflow-hidden px-4 py-6">
+  <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+    <div class="absolute -left-16 top-10 h-64 w-64 rounded-full bg-sky-300/35 blur-3xl"></div>
+    <div class="absolute -right-12 bottom-16 h-72 w-72 rounded-full bg-blue-300/30 blur-3xl"></div>
+  </div>
+
+  <div class="relative z-10 w-full max-w-md">
+    <div class="verify-glass overflow-hidden rounded-3xl">
+      <div class="verify-header-wrap">
+        <div class="verify-header">
+          <div class="verify-header-copy">
+            <p class="verify-header-title">Verify. Then invest.</p>
+          </div>
+          <img
+            src="assets/media/images/register/arrows-rightside-icon.png"
+            alt=""
+            class="verify-header-icon"
+            aria-hidden="true"
+          />
+        </div>
+      </div>
+
+      <div class="px-6 pb-8 pt-5 sm:px-8 sm:pb-10 sm:pt-6">
+        <div class="mb-7 text-left">
+          <h3 class="mb-2 text-xl font-semibold text-slate-800 sm:text-2xl">Verify your email</h3>
+          <p class="mb-4 text-sm text-slate-600 sm:text-base">
+            Already verified?
+            <a routerLink="/auth/login" class="font-semibold text-sky-600 underline-offset-2 hover:underline">Sign in</a>
+          </p>
+          <p class="text-sm leading-relaxed text-slate-500 sm:text-base">
+            Enter the 6-digit OTP sent to
+            <span class="font-medium text-slate-700">{{ displayEmail }}</span>.
+          </p>
+        </div>
+
+        <div class="flex flex-col gap-5">
+          <div>
+            <p-floatlabel>
+              <input
+                pInputText
+                id="verificationCode"
+                name="verificationCode"
+                type="text"
+                inputmode="numeric"
+                autocomplete="one-time-code"
+                maxlength="6"
+                [ngModel]="verificationCode"
+                (ngModelChange)="onOtpInput($event)"
+                [disabled]="isLoading || isExpired"
+                class="verify-otp-input w-full"
+              />
+              <label for="verificationCode">Enter 6-digit OTP</label>
+            </p-floatlabel>
+          </div>
+
+          <div class="verify-timer text-center text-sm sm:text-base">
+            @if (!isExpired) {
+              <span class="text-slate-500">OTP expires in </span>
+              <span class="font-semibold text-sky-600 tabular-nums">{{ timerLabel }}</span>
+            } @else {
+              <span class="font-medium text-rose-600">OTP expired. Please resend a new code.</span>
+            }
+          </div>
+
+          <button
+            pButton
+            pRipple
+            type="button"
+            (click)="onContinue()"
+            [disabled]="isLoading || isExpired || !isCodeComplete()"
+            label="Continue"
+            styleClass="verify-primary-btn w-full h-12"
+          ></button>
+
+          <button
+            pButton
+            pRipple
+            type="button"
+            (click)="onResendOtp()"
+            [disabled]="isLoading || (!isExpired && secondsLeft > 0)"
+            [label]="resendLabel"
+            styleClass="verify-resend-btn w-full h-12"
+          ></button>
+
+          <button
+            pButton
+            type="button"
+            (click)="openHelpDialog()"
+            [disabled]="isLoading"
+            label="Need help?"
+            [text]="true"
+            severity="secondary"
+            styleClass="w-full py-1 text-sm font-normal text-slate-500"
+          ></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p-dialog
+  [(visible)]="helpDialog"
+  [style]="{ width: '90vw', maxWidth: '450px' }"
+  [breakpoints]="{ '960px': '90vw', '640px': '95vw' }"
+  header="Didn't Receive the Email OTP?"
+  [modal]="true"
+  [closable]="true"
+  [draggable]="false"
+  [resizable]="false"
+  (onHide)="helpDialog = false"
+  styleClass="verify-dialog"
+>
+  <div class="flex flex-col gap-4 px-1 pt-1 text-left sm:gap-5 sm:px-3">
+    <div class="verify-help-icon mx-auto flex items-center justify-center rounded-full bg-sky-50 ring-1 ring-sky-200">
+      <i class="pi pi-envelope" aria-hidden="true"></i>
+    </div>
+    <p class="text-sm leading-relaxed text-slate-700 sm:text-base">
+      The OTP is valid for 2 minutes and is sent to your email. If you have not received it,
+      please try the following:
+    </p>
+    <ul class="list-disc space-y-2 pl-5 text-sm leading-relaxed text-slate-600 sm:text-base">
+      <li>Check your spam or junk folder.</li>
+      <li>
+        Confirm your email is
+        <span class="font-medium text-slate-800">{{ displayEmail }}</span>.
+      </li>
+      <li>Check that you have a stable internet connection.</li>
+      <li>Wait for the timer to end, then tap Resend OTP.</li>
+    </ul>
+  </div>
+  <ng-template pTemplate="footer">
+    <div class="w-full px-2 sm:px-0">
+      <p-button
+        label="OK"
+        (onClick)="closeHelpDialog()"
+        styleClass="verify-primary-btn w-full text-sm sm:text-base"
+        [style]="{ height: '44px' }"
+      ></p-button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<p-dialog
+  [(visible)]="errorDialog"
+  [style]="{ width: '90vw', maxWidth: '450px' }"
+  [breakpoints]="{ '960px': '90vw', '640px': '95vw' }"
+  header="Verification Failed"
+  [modal]="true"
+  [closable]="true"
+  [draggable]="false"
+  [resizable]="false"
+  styleClass="verify-dialog"
+>
+  <div class="flex flex-col gap-4 px-1 pt-1 text-center sm:gap-5 sm:px-3">
+    <div class="verify-error-icon mx-auto flex items-center justify-center rounded-full bg-rose-50 ring-1 ring-rose-200">
+      <i class="pi pi-times-circle" aria-hidden="true"></i>
+    </div>
+    <div class="space-y-2">
+      <p class="px-2 text-sm font-medium text-slate-700 sm:text-base md:text-lg">
+        {{ errorMessage }}
+      </p>
+      <p class="px-2 text-sm font-medium text-slate-700 sm:text-base md:text-lg">
+        {{ errorSuggestion }}
+      </p>
+    </div>
+  </div>
+  <ng-template pTemplate="footer">
+    <div class="w-full px-2 sm:px-0">
+      <p-button
+        label="Try Again"
+        (onClick)="closeErrorDialog()"
+        styleClass="w-full text-sm sm:text-base"
+        severity="danger"
+        [style]="{ height: '44px' }"
+      ></p-button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+@if (isLoading) {
+  <app-loader [overlay]="true" />
+}

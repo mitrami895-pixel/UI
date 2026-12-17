@@ -1,0 +1,144 @@
+.detail-page {
+  max-width: 72rem;
+}
+
+.panel {
+  border-radius: 1rem;
+  border: 1px solid rgba(99, 102, 241, 0.14);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.78), rgba(238, 242, 255, 0.55));
+  box-shadow: 0 8px 24px rgba(79, 70, 229, 0.06);
+}
+
+.tab-count {
+  display: inline-block;
+  margin-left: 0.4rem;
+  min-width: 1.35rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  background: rgba(99, 102, 241, 0.12);
+  color: #4338ca;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+:host ::ng-deep .p-tabpanels {
+  background: transparent;
+  padding-inline: 0;
+}
+
+:host ::ng-deep .p-tablist-tab-list,
+:host ::ng-deep .p-tablist-content {
+  background: transparent;
+}
+
+.loan-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+.loan-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 1rem 1.05rem;
+  border-radius: 0.85rem;
+  border: 1px solid rgba(199, 210, 254, 0.7);
+  background: rgba(255, 255, 255, 0.78);
+  transition: box-shadow 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+}
+
+.loan-card:hover {
+  border-color: rgba(99, 102, 241, 0.28);
+  box-shadow: 0 12px 28px rgba(79, 70, 229, 0.1);
+  transform: translateY(-2px);
+}
+
+.loan-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.borrower-name {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.loan-id {
+  margin: 0.2rem 0 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.72rem;
+  color: #64748b;
+}
+
+.loan-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.stat-label {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(79, 70, 229, 0.75);
+}
+
+.stat-value {
+  margin: 0.25rem 0 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.progress-track {
+  height: 0.4rem;
+  border-radius: 999px;
+  background: rgba(199, 210, 254, 0.65);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #6366f1, #4f46e5);
+}
+
+.progress-label {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 0.72rem;
+  color: #64748b;
+}
+
+.key-date {
+  margin: 0;
+  padding-top: 0.5rem;
+  border-top: 1px dashed rgba(199, 210, 254, 0.9);
+  font-size: 0.8rem;
+  color: #475569;
+}
+
+.empty-state .empty-icon {
+  font-size: 1.75rem;
+  color: #818cf8;
+}
+
+@media (min-width: 768px) {
+  .loan-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .loan-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

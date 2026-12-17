@@ -1,0 +1,16 @@
+.detail-page {
+  max-width: 72rem;
+}
+
+:host ::ng-deep .portfolio-tabs {
+  .p-tablist-tab-list,
+  .p-tablist-content,
+  .p-tabpanels {
+    background: transparent;
+  }
+
+  > .p-tabs > .p-tabpanels,
+  .p-tabpanels:first-of-type {
+    padding-inline: 0;
+  }
+}

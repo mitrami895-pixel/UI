@@ -1,0 +1,227 @@
+<div class="detail-page referral-rewards">
+  <!-- 1. Hero Banner -->
+  <section class="hero" aria-labelledby="referral-hero-title">
+    <div class="hero-content">
+      <p class="hero-eyebrow">Referral &amp; Rewards</p>
+      <h1 id="referral-hero-title" class="hero-title">
+        Invite friends.<br />
+        Grow your rewards.
+      </h1>
+      <p class="hero-lead">
+        Earn up to <strong>$100 instant reward</strong> for every eligible friend you refer to the
+        platform.
+      </p>
+
+      <div class="hero-actions">
+        <p-button
+          label="Share Referral Link"
+          icon="pi pi-share-alt"
+          styleClass="share-btn"
+          (onClick)="shareReferralLink()"
+        />
+        <p-button
+          [label]="copied() ? 'Copied!' : 'Copy Referral Code'"
+          [icon]="copied() ? 'pi pi-check' : 'pi pi-copy'"
+          [outlined]="true"
+          styleClass="copy-btn"
+          (onClick)="copyReferralCode()"
+          [pTooltip]="summary.referralCode"
+          tooltipPosition="bottom"
+        />
+      </div>
+
+      <div class="code-pill">
+        <span>Your code</span>
+        <strong>{{ summary.referralCode }}</strong>
+      </div>
+
+      @if (shareHint()) {
+        <p class="share-hint" role="status">{{ shareHint() }}</p>
+      }
+    </div>
+  </section>
+
+  <!-- 2. Referral Summary Cards -->
+  <section class="summary-grid mb-4" aria-label="Referral summary">
+    @for (card of summaryCards; track card.label) {
+      <article class="panel summary-card">
+        <div class="summary-top">
+          <span class="stat-label">{{ card.label }}</span>
+          <span class="summary-icon"><i [class]="card.icon"></i></span>
+        </div>
+        @if (card.format === 'currency') {
+          <p class="summary-value">{{ card.value | currency: 'USD' : 'symbol' : '1.0-0' }}</p>
+        } @else if (card.format === 'text') {
+          <p class="summary-value level-value">
+            <p-tag [value]="$any(card.value)" severity="contrast" />
+          </p>
+        } @else {
+          <p class="summary-value">{{ card.value }}</p>
+        }
+      </article>
+    }
+  </section>
+
+  <!-- 3. Membership Levels -->
+  <section class="mb-4">
+    <div class="section-head">
+      <h2 class="section-title">Membership Levels</h2>
+      <p class="section-sub">Progress based on eligible referrals and qualifying referral volume.</p>
+    </div>
+
+    <div class="tier-grid">
+      @for (tier of tiers; track tier.id) {
+        <article
+          class="tier-card"
+          [class.current]="isCurrent(tier)"
+          [class.unlocked]="isUnlocked(tier)"
+          [class.locked]="!isUnlocked(tier)"
+        >
+          <div class="tier-top">
+            <span class="tier-icon"><i [class]="tier.icon"></i></span>
+            @if (isCurrent(tier)) {
+              <span class="current-badge">Current</span>
+            } @else if (isUnlocked(tier)) {
+              <span class="unlocked-badge">Unlocked</span>
+            } @else {
+              <span class="locked-badge"><i class="pi pi-lock"></i> Locked</span>
+            }
+          </div>
+          <h3 class="tier-name">{{ tier.name }}</h3>
+          <p class="tier-tagline">{{ tier.tagline }}</p>
+          <ul class="tier-benefits">
+            @for (b of tier.benefits; track b) {
+              <li><i class="pi pi-check"></i> {{ b }}</li>
+            }
+          </ul>
+        </article>
+      }
+    </div>
+
+    @if (nextTier(); as next) {
+      <div class="panel progress-panel">
+        <div class="progress-head">
+          <p class="panel-title">Progress toward {{ next.name }}</p>
+          <p class="meta-note">
+            {{ summary.eligibleReferrals }} / {{ next.referralRequirement }} eligible referrals ·
+            {{ summary.qualifyingReferralVolume | currency: 'USD' : 'symbol' : '1.0-0' }} /
+            {{ next.volumeRequirement | currency: 'USD' : 'symbol' : '1.0-0' }} volume
+          </p>
+        </div>
+        <div class="progress-rows">
+          <div>
+            <div class="progress-label-row">
+              <span>Eligible referrals</span>
+              <strong>{{ referralProgress() }}%</strong>
+            </div>
+            <p-progressBar [value]="referralProgress()" [showValue]="false" styleClass="referral-progress" />
+          </div>
+          <div>
+            <div class="progress-label-row">
+              <span>Qualifying volume</span>
+              <strong>{{ volumeProgress() }}%</strong>
+            </div>
+            <p-progressBar [value]="volumeProgress()" [showValue]="false" styleClass="referral-progress" />
+          </div>
+        </div>
+      </div>
+    } @else {
+      <div class="panel progress-panel elite-done">
+        <i class="pi pi-crown"></i>
+        <p class="panel-title m-0">You're at Elite</p>
+        <p class="meta-note">Highest membership level reached. Keep referring to stay active.</p>
+      </div>
+    }
+  </section>
+
+  <!-- 4. Referral Rewards -->
+  <section class="mb-4">
+    <div class="section-head">
+      <h2 class="section-title">Referral Rewards</h2>
+      <p class="section-sub">
+        Program benefits for inviting friends. These are referral rewards—not guaranteed investment returns or additional interest.
+      </p>
+    </div>
+
+    <div class="reward-grid">
+      @for (cat of rewards; track cat.id) {
+        <article class="panel reward-card">
+          <div class="reward-top">
+            <span class="reward-icon"><i [class]="cat.icon"></i></span>
+            <h3 class="reward-title">{{ cat.title }}</h3>
+          </div>
+          <p class="reward-desc">{{ cat.description }}</p>
+          <ul class="reward-items">
+            @for (item of cat.items; track item) {
+              <li>{{ item }}</li>
+            }
+          </ul>
+          <div class="eligibility">
+            <span class="stat-label">Eligibility</span>
+            <p>{{ cat.eligibility }}</p>
+          </div>
+        </article>
+      }
+    </div>
+  </section>
+
+  <!-- 5. Referral History -->
+  <section class="panel history-panel">
+    <div class="history-head">
+      <div>
+        <h2 class="section-title">Referral History</h2>
+        <p class="section-sub">Track referred users, qualification and reward status.</p>
+      </div>
+      <p-tag [value]="history.length + ' records'" severity="info" />
+    </div>
+
+    <p-table
+      [value]="history"
+      [paginator]="history.length > 6"
+      [rows]="6"
+      [tableStyle]="{ 'min-width': '48rem' }"
+      styleClass="p-datatable-sm referral-table"
+    >
+      <ng-template #header>
+        <tr>
+          <th>Referred User</th>
+          <th>Referral ID</th>
+          <th>Registration Date</th>
+          <th>Qualification Status</th>
+          <th class="text-right">Reward Amount</th>
+          <th>Reward Status</th>
+        </tr>
+      </ng-template>
+      <ng-template #body let-row>
+        <tr>
+          <td class="font-semibold">{{ row.referredUser }}</td>
+          <td class="mono">{{ row.referralId }}</td>
+          <td>{{ row.registrationDate | date: 'dd MMM yyyy' }}</td>
+          <td>
+            <p-tag [value]="row.qualificationStatus" [severity]="qualificationSeverity(row.qualificationStatus)" />
+          </td>
+          <td class="text-right font-semibold">
+            @if (row.rewardAmount > 0) {
+              {{ row.rewardAmount | currency: 'USD' : 'symbol' : '1.0-0' }}
+            } @else {
+              —
+            }
+          </td>
+          <td>
+            <p-tag [value]="row.rewardStatus" [severity]="rewardSeverity(row.rewardStatus)" />
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template #emptymessage>
+        <tr>
+          <td colspan="6" class="empty-note">No referral history yet.</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </section>
+
+  <p class="page-disclaimer">
+    All figures, rewards and membership progress on this page are fictional sample data for demonstration.
+    Referral rewards are not investment returns and do not guarantee additional interest.
+  </p>
+</div>

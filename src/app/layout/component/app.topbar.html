@@ -1,0 +1,649 @@
+<div class="layout-topbar">
+        <div class="layout-topbar-logo-container">
+            <a class="layout-topbar-logo" routerLink="/app/dashboard">
+                <img src="assets/media/images/logo/crediluxa-logo.png" alt="Crediluxa" class="logo-image-after-login" />
+            </a>
+        </div>
+
+        <button
+            type="button"
+            class="layout-menu-button"
+            (click)="layoutService.onMenuToggle()"
+            [attr.aria-label]="'Menu' | translate"
+        >
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 5h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                <path d="M4 12h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                <path d="M4 19h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+        </button>
+</div>
+
+    <!-- Notification Drawer -->
+<p-drawer
+    [(visible)]="showNotificationDrawer"
+    position="right"
+    [modal]="true"
+    [dismissible]="true"
+    [showCloseIcon]="true"
+    styleClass="notification-drawer !w-full sm:!w-[380px]">
+
+    <ng-template pTemplate="header">
+        <div class="flex flex-col gap-3 w-full pr-2">
+            <div class="flex items-center justify-between gap-2">
+                <span class="font-semibold text-lg">{{ 'Notifications' | translate }}</span>
+                @if (unreadNotificationCount > 0) {
+                    <button
+                        type="button"
+                        class="topbar-notification-mark-all"
+                        (click)="markAllNotificationsRead()">
+                        {{ 'Mark all as read' | translate }}
+                    </button>
+                }
+            </div>
+            <div class="notification-filter-tabs">
+                <button
+                    type="button"
+                    class="notification-filter-tab"
+                    [class.notification-filter-tab--active]="notificationFilter === 'all'"
+                    (click)="setNotificationFilter('all')">
+                    {{ 'All' | translate }}
+                    <span class="notification-filter-count">{{ allNotificationCount }}</span>
+                </button>
+                <button
+                    type="button"
+                    class="notification-filter-tab"
+                    [class.notification-filter-tab--active]="notificationFilter === 'unread'"
+                    (click)="setNotificationFilter('unread')">
+                    {{ 'Unread' | translate }}
+                    <span class="notification-filter-count">{{ unreadNotificationCount }}</span>
+                </button>
+                <button
+                    type="button"
+                    class="notification-filter-tab"
+                    [class.notification-filter-tab--active]="notificationFilter === 'read'"
+                    (click)="setNotificationFilter('read')">
+                    {{ 'Read' | translate }}
+                    <span class="notification-filter-count">{{ readNotificationCount }}</span>
+                </button>
+            </div>
+        </div>
+    </ng-template>
+
+    <div class="notification-drawer-body">
+        @if (isNotificationsLoading) {
+            <div class="topbar-notification-empty">
+                <i class="pi pi-spin pi-spinner text-2xl text-surface-400"></i>
+            </div>
+        } @else if (filteredNotifications.length === 0) {
+            <div class="topbar-notification-empty">
+                <i class="pi pi-bell text-2xl text-surface-400"></i>
+                <p class="m-0 text-sm text-surface-500">{{ 'No notifications' | translate }}</p>
+            </div>
+        } @else {
+            <ul class="topbar-notification-list">
+                @for (item of filteredNotifications; track item.id) {
+                    <li
+                        class="topbar-notification-item"
+                        [class.topbar-notification-item--unread]="!item.isRead"
+                        (click)="openNotificationDetail(item)">
+                        <div class="topbar-notification-item-icon">
+                            <i [class]="notificationIcon(item.type)"></i>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-start justify-between gap-2">
+                                <span class="text-sm font-medium text-surface-900 dark:text-surface-0 truncate">
+                                    {{ item.title }}
+                                </span>
+                                @if (!item.isRead) {
+                                    <span class="topbar-notification-dot shrink-0" aria-hidden="true"></span>
+                                }
+                            </div>
+                            <p class="m-0 mt-1 text-sm text-surface-600 dark:text-surface-300 line-clamp-2">
+                                {{ item.message }}
+                            </p>
+                            <span class="mt-2 block text-[11px] text-surface-400">
+                                {{ item.createdAt | date: 'medium' }}
+                            </span>
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+</p-drawer>
+<p-dialog
+    [(visible)]="showNotificationDialog"
+    [modal]="true"
+    [draggable]="false"
+    [resizable]="false"
+    [style]="{ width: '95%', maxWidth: '440px' }"
+    styleClass="notification-detail-dialog"
+    (onHide)="closeNotificationDialog()">
+
+    <ng-template pTemplate="header">
+        <div class="notification-detail-header">
+            <span class="notification-detail-header-icon">
+                <i [class]="notificationIcon(selectedNotification?.type || 'admin')"></i>
+            </span>
+            <div class="min-w-0 flex-1">
+                <div class="notification-detail-eyebrow">{{ 'Notification' | translate }}</div>
+                <div class="notification-detail-title">
+                    {{ selectedNotification?.title || ('Notification' | translate) }}
+                </div>
+            </div>
+        </div>
+    </ng-template>
+
+    @if (selectedNotification) {
+        <div class="notification-detail-body">
+            <div class="notification-detail-meta">
+                <span class="notification-detail-type">Official</span>
+                <span class="notification-detail-date">
+                    <i class="pi pi-clock"></i>
+                    {{ selectedNotification.createdAt | date: 'medium' }}
+                </span>
+            </div>
+
+            <div class="notification-detail-message-card">
+                <p class="notification-detail-message">
+                    {{ selectedNotification.message }}
+                </p>
+            </div>
+        </div>
+    }
+
+    <ng-template pTemplate="footer">
+        <div class="notification-detail-footer">
+            <p-button
+                [label]="'Close' | translate"
+                icon="pi pi-check"
+                severity="primary"
+                styleClass="w-full sm:w-auto"
+                (onClick)="closeNotificationDialog()"
+            />
+        </div>
+    </ng-template>
+</p-dialog>
+  <!-- Place p-dialog here, outside layout-topbar, without card wrapper -->
+<p-dialog header="Confirmation" [(visible)]="displayConfirmation" [style]="{ width: '350px' }" [modal]="true">
+    <div class="flex items-center justify-center">
+        <span class="signout-confirm-icon" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m16 17 5-5-5-5"/>
+                <path d="M21 12H9"/>
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            </svg>
+        </span>
+        <span>{{ 'Are you sure you want to logout?' | translate }}</span>
+    </div>
+    <ng-template #footer>
+        <p-button label="{{ 'No' | translate }}" icon="pi pi-times" (click)="closeConfirmation()" text severity="secondary" />
+        <p-button label="{{ 'Yes' | translate }}" icon="pi pi-check" (click)="logOutConfirmation()" severity="danger" outlined autofocus />
+    </ng-template>
+</p-dialog>
+
+<!-- Profile Drawer -->
+<p-drawer
+    [(visible)]="showProfileDrawer"
+    position="right"
+    [modal]="true"
+    [dismissible]="true"
+    [showCloseIcon]="true"
+    styleClass="profile-drawer !w-full sm:!w-[380px]">
+
+    <ng-template pTemplate="header">
+        <span class="font-semibold text-lg">{{ 'My Account' | translate }}</span>
+    </ng-template>
+
+    <div class="profile-drawer-body">
+        <div class="profile-drawer-hero">
+            <div class="profile-drawer-hero-top">
+                <span class="profile-drawer-action-icon profile-drawer-action-icon--profile shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="8" r="5"/>
+                        <path d="M20 21a8 8 0 0 0-16 0"/>
+                    </svg>
+                </span>
+                <div class="profile-drawer-identity">
+                    <div class="profile-drawer-name">{{ userName || '—' }}</div>
+                    <div class="profile-drawer-email">{{ userEmail || '—' }}</div>
+                </div>
+            </div>
+            <div class="profile-drawer-balance">
+                <span class="profile-drawer-balance-label">{{ 'Balance' | translate }}</span>
+                <span class="profile-drawer-balance-value">${{ balance | number:'1.0-2' }}</span>
+            </div>
+        </div>
+
+        <section class="profile-drawer-section">
+            <h3 class="profile-drawer-section-title">{{ 'Settings' | translate }}</h3>
+            <ul class="profile-drawer-list">
+                <li class="profile-drawer-action-row profile-drawer-action-row--clickable">
+                    <button
+                        type="button"
+                        class="profile-drawer-lang-trigger"
+                        [disabled]="isIdentityVerified"
+                        (click)="openVerifyDialog()">
+                        <span class="profile-drawer-action-icon profile-drawer-action-icon--verify">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="10"/>
+                                <path d="m16 9-5.5 5.5L8 12"/>
+                            </svg>
+                        </span>
+                        <div class="profile-drawer-item-copy">
+                            <div class="profile-drawer-item-label">{{ 'Account Verification' | translate }}</div>
+                        </div>
+                        @if (isIdentityVerified) {
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold shrink-0
+                                         bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
+                                <i class="pi pi-check-circle"></i>
+                                {{ 'Verified' | translate }}
+                            </span>
+                        } @else {
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold shrink-0
+                                         bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300">
+                                {{ verificationStatus || 'Pending' | translate }}
+                            </span>
+                            <i class="pi pi-angle-right text-surface-400 shrink-0"></i>
+                        }
+                    </button>
+                </li>
+                <li class="profile-drawer-action-row profile-drawer-action-row--clickable">
+                    <button
+                        type="button"
+                        class="profile-drawer-lang-trigger"
+                        (click)="openLanguageDialog()">
+                        <span class="profile-drawer-action-icon profile-drawer-action-icon--language">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="10"/>
+                                <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/>
+                                <path d="M2 12h20"/>
+                            </svg>
+                        </span>
+                        <div class="profile-drawer-item-copy">
+                            <div class="profile-drawer-item-label">{{ 'Select Language' | translate }}</div>
+                        </div>
+                        <span class="profile-drawer-lang-current">{{ currentLanguageLabel }}</span>
+                        <i class="pi pi-angle-right text-surface-400 shrink-0"></i>
+                    </button>
+                </li>
+                <li class="profile-drawer-action-row profile-drawer-action-row--clickable">
+                    <button
+                        type="button"
+                        class="profile-drawer-lang-trigger"
+                        (click)="toggleDarkMode()">
+                        <span class="profile-drawer-action-icon profile-drawer-action-icon--theme">
+                            @if (layoutService.isDarkTheme()) {
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/>
+                                </svg>
+                            } @else {
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="4"/>
+                                    <path d="M12 2v2"/>
+                                    <path d="M12 20v2"/>
+                                    <path d="m4.93 4.93 1.41 1.41"/>
+                                    <path d="m17.66 17.66 1.41 1.41"/>
+                                    <path d="M2 12h2"/>
+                                    <path d="M20 12h2"/>
+                                    <path d="m6.34 17.66-1.41 1.41"/>
+                                    <path d="m19.07 4.93-1.41 1.41"/>
+                                </svg>
+                            }
+                        </span>
+                        <div class="profile-drawer-item-copy">
+                            <div class="profile-drawer-item-label">
+                                {{ layoutService.isDarkTheme() ? ('Light mode' | translate) : ('Dark mode' | translate) }}
+                            </div>
+                        </div>
+                        <i class="pi pi-angle-right text-surface-400 shrink-0"></i>
+                    </button>
+                </li>
+                <li class="profile-drawer-action-row profile-drawer-action-row--clickable">
+                    <button
+                        type="button"
+                        class="profile-drawer-lang-trigger"
+                        (click)="openUpdatesDialog()">
+                        <span class="profile-drawer-action-icon profile-drawer-action-icon--news">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M15 18h-5"/>
+                                <path d="M18 14h-8"/>
+                                <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2"/>
+                                <rect width="8" height="4" x="10" y="6" rx="1"/>
+                            </svg>
+                        </span>
+                        <div class="profile-drawer-item-copy">
+                            <div class="profile-drawer-item-label">{{ 'Announcements' | translate }}</div>
+                        </div>
+                        <span class="profile-drawer-news-badge">{{ updateItems.length }}</span>
+                        <i class="pi pi-angle-right text-surface-400 shrink-0"></i>
+                    </button>
+                </li>
+                <li class="profile-drawer-action-row profile-drawer-action-row--clickable">
+                    <button type="button" class="profile-drawer-lang-trigger" (click)="openHelpSupportDialog()">
+                        <span class="profile-drawer-action-icon profile-drawer-action-icon--help">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="10"/>
+                                <path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5"/>
+                                <path d="M12 17h.01"/>
+                            </svg>
+                        </span>
+                        <div class="profile-drawer-item-copy">
+                            <div class="profile-drawer-item-label">{{ 'Help Desk' | translate }}</div>
+                        </div>
+                        <i class="pi pi-angle-right text-surface-400 shrink-0"></i>
+                    </button>
+                </li>
+                <li class="profile-drawer-action-row profile-drawer-action-row--danger">
+                    <button
+                        type="button"
+                        class="profile-drawer-logout-btn"
+                        (click)="openConfirmation()">
+                        <span class="profile-drawer-action-icon profile-drawer-action-icon--danger">
+                            <i class="pi pi-sign-out"></i>
+                        </span>
+                        <div class="profile-drawer-item-copy">
+                            <p class="profile-drawer-item-label profile-drawer-item-label--danger">{{ 'Logout' | translate }}</p>
+                        </div>
+                        <i class="pi pi-angle-right text-surface-400 shrink-0"></i>
+                    </button>
+                </li>
+            </ul>
+        </section>
+    </div>
+</p-drawer>
+
+<p-dialog
+    [(visible)]="showLanguageDialog"
+    [modal]="true"
+    [draggable]="false"
+    [resizable]="false"
+    [style]="{ width: '95%', maxWidth: '420px' }"
+    styleClass="language-picker-dialog">
+
+    <ng-template pTemplate="header">
+        <div class="flex items-center gap-2">
+            <span class="language-picker-header-icon">
+                <i class="pi pi-globe"></i>
+            </span>
+            <span class="font-semibold text-lg">{{ 'Select Language' | translate }}</span>
+        </div>
+    </ng-template>
+
+    <div class="language-picker-grid">
+        @for (lang of languages; track lang.value) {
+            <button
+                type="button"
+                class="language-picker-card"
+                [class.language-picker-card--active]="selectedLang === lang.value"
+                (click)="selectLanguage(lang.value)">
+                <span class="language-picker-code">{{ lang.value | uppercase }}</span>
+                <span class="language-picker-label">{{ lang.label }}</span>
+                @if (selectedLang === lang.value) {
+                    <span class="language-picker-check" aria-hidden="true">
+                        <i class="pi pi-check"></i>
+                    </span>
+                }
+            </button>
+        }
+    </div>
+</p-dialog>
+
+<p-dialog
+    [(visible)]="showUpdatesDialog"
+    [modal]="true"
+    [draggable]="false"
+    [resizable]="false"
+    [style]="{ width: '95%', maxWidth: '480px' }"
+    styleClass="news-dialog">
+
+    <ng-template pTemplate="header">
+        <div class="flex items-center gap-2">
+            <span class="news-dialog-header-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M15 18h-5"/>
+                    <path d="M18 14h-8"/>
+                    <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2"/>
+                    <rect width="8" height="4" x="10" y="6" rx="1"/>
+                </svg>
+            </span>
+            <span class="font-semibold text-lg">{{ 'Announcements' | translate }}</span>
+        </div>
+    </ng-template>
+
+    <div class="news-dialog-greeting">{{ 'Dear clients!' | translate }}</div>
+
+    <div class="news-dialog-list">
+        @for (item of updateItems; track item.id) {
+            <article class="news-card">
+                <div class="news-card-meta">
+                    <span class="news-card-tag">{{ item.tag }}</span>
+                    <time class="news-card-date">{{ item.date }}</time>
+                </div>
+                <h4 class="news-card-title">{{ item.title }}</h4>
+                <div class="news-card-body">
+                    @for (paragraph of item.paragraphs; track paragraph) {
+                        <div class="news-card-paragraph">{{ paragraph }}</div>
+                    }
+                </div>
+            </article>
+        }
+    </div>
+</p-dialog>
+
+<p-dialog
+    [(visible)]="showHelpSupportDialog"
+    [modal]="true"
+    [style]="{ width: '95%', maxWidth: '420px' }"
+    styleClass="language-picker-dialog">
+    <ng-template pTemplate="header">
+        <div class="flex items-center gap-2">
+            <span class="language-picker-header-icon help-support-header-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M19.99 21H20"/>
+                    <path d="M20 17.5c.5-1 2-1 2-2.5a2 2 0 0 0-2-2 2.5 2.5 0 0 0-2 1"/>
+                    <path d="M3 21a8 8 0 0 1 11.021-7.408"/>
+                    <circle cx="11" cy="8" r="5"/>
+                </svg>
+            </span>
+            <span class="font-semibold text-lg">{{ 'Help Desk' | translate }}</span>
+        </div>
+    </ng-template>
+
+    <div class="language-picker-grid">
+        <button type="button" class="language-picker-card" (click)="openHelpCenter()">
+            <span class="profile-drawer-action-icon">
+                <i class="pi pi-book"></i>
+            </span>
+            <span class="language-picker-label">{{ 'Help Center' | translate }}</span>
+            <i class="pi pi-angle-right text-surface-400 ml-auto"></i>
+        </button>
+
+        <button type="button" class="language-picker-card" (click)="openPrivacyPolicy()">
+            <span class="profile-drawer-action-icon">
+                <i class="pi pi-lock"></i>
+            </span>
+            <span class="language-picker-label">{{ 'Privacy Policy' | translate }}</span>
+            <i class="pi pi-angle-right text-surface-400 ml-auto"></i>
+        </button>
+
+        <button type="button" class="language-picker-card" (click)="openContactUs()">
+            <span class="profile-drawer-action-icon">
+                <i class="pi pi-comments"></i>
+            </span>
+            <span class="language-picker-label">{{ 'Contact Us' | translate }}</span>
+            <i class="pi pi-angle-right text-surface-400 ml-auto"></i>
+        </button>
+    </div>
+</p-dialog>
+
+<p-dialog [(visible)]="showVerifyDialog" [modal]="true" (onHide)="resetVerifyForm()"
+    [style]="{ width: '95%', maxWidth: '500px' }" [draggable]="false" [resizable]="false">
+
+    <ng-template pTemplate="header">
+        <div class="flex items-center gap-2">
+            <i class="pi pi-shield text-primary text-xl"></i>
+            <span class="font-semibold text-lg">{{ 'Secure Verification' | translate }}</span>
+        </div>
+    </ng-template>
+
+    <!-- Warning -->
+    <div class="mb-4 p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg">
+        <div class="flex items-start gap-2">
+            <i class="pi pi-info-circle text-amber-600 dark:text-amber-400 mt-0.5"></i>
+            <p class="text-xs sm:text-sm text-amber-800 dark:text-amber-300 m-0 leading-relaxed">
+                {{ 'Identity verification document is required to enable deposits and withdrawals.' | translate }}
+                Please upload a valid government-issued ID.
+            </p>
+        </div>
+    </div>
+
+    <form class="flex flex-col gap-4">
+        <!-- Document Type -->
+        <div class="flex flex-col gap-2">
+            <label class="text-xs sm:text-sm font-medium text-surface-700 dark:text-surface-300">
+                {{ 'Document Type' | translate }} <span class="text-red-500">*</span>
+            </label>
+            <p-select [(ngModel)]="documentType" name="documentType" [options]="documentTypeOptions"
+                optionLabel="label" optionValue="value" placeholder="Select document type" fluid />
+        </div>
+
+        <!-- Document Number -->
+        <div class="flex flex-col gap-2">
+            <label class="text-xs sm:text-sm font-medium text-surface-700 dark:text-surface-300">
+                {{ 'Document Number' | translate }} <span class="text-red-500">*</span>
+            </label>
+            <input pInputText [(ngModel)]="documentNumber" name="documentNumber"
+                placeholder="Enter document number" class="w-full" />
+        </div>
+
+        <!-- File Upload (reuse menudemo pattern) -->
+        <div class="flex flex-col gap-2">
+            <label class="text-xs sm:text-sm font-medium text-surface-700 dark:text-surface-300">
+                {{ 'ID Document' | translate }} {{ 'is required' | translate }} <span class="text-red-500">*</span>
+            </label>
+            <div class="card flex flex-wrap gap-6 items-center justify-between m-0">
+                <p-fileupload #verifyFileUpload mode="basic" chooseLabel="Choose" chooseIcon="pi pi-upload"
+                    name="verifyDocument" accept="image/*,.pdf" maxFileSize="5000000" [auto]="false" />
+            </div>
+            <span *ngIf="showDocError && (!verifyFileUpload.files || verifyFileUpload.files.length === 0)"
+                  class="text-xs text-red-600 dark:text-red-400 mt-1">
+                {{ 'ID Document is required. Please upload a file.' | translate }}
+            </span>
+        </div>
+    </form>
+
+    <ng-template pTemplate="footer">
+        <div class="flex flex-col sm:flex-row justify-end gap-2">
+            <p-button label="{{ 'Cancel' | translate }}" icon="pi pi-times" severity="secondary" [outlined]="true"
+                (onClick)="closeVerifyDialog()" />
+            <p-button label="{{ 'Submit' | translate }}" icon="pi pi-check" severity="success" (onClick)="verifyIdentity(verifyFileUpload)" />
+        </div>
+    </ng-template>
+</p-dialog>
+
+@if (isLoading) {
+  <app-loader [overlay]="true" label="Please wait…" />
+}
+
+<p-dialog [(visible)]="showVerifySuccessDialog"
+          [modal]="true"
+          [style]="{ width: '95%', maxWidth: '460px' }"
+          [closable]="false"
+          [draggable]="false"
+          [resizable]="false">
+
+    <ng-template pTemplate="header">
+        <div class="flex items-center gap-2">
+            <i class="pi pi-check-circle text-green-500 text-2xl"></i>
+            <span class="font-semibold text-base sm:text-lg">
+                {{ 'Document Uploaded Successfully' | translate }}
+            </span>
+        </div>
+    </ng-template>
+
+    <div class="py-2 sm:py-3">
+        <div class="text-center space-y-3 sm:space-y-4">
+
+            <div class="mx-auto w-16 h-16 rounded-full
+                        bg-emerald-100 dark:bg-emerald-500/20
+                        text-emerald-600 dark:text-emerald-300
+                        flex items-center justify-center">
+                <i class="pi pi-shield text-3xl"></i>
+            </div>
+
+            <p class="text-sm sm:text-base text-surface-700 dark:text-surface-200 leading-relaxed m-0">
+                {{ 'Your verification document has been uploaded successfully.' | translate }}
+            </p>
+
+            <p class="text-xs sm:text-sm text-surface-500 dark:text-surface-400 leading-relaxed m-0">
+                {{ 'Our team will review your submission and update your verification status shortly.' | translate }}
+            </p>
+
+            <div class="bg-surface-50 dark:bg-surface-800 rounded-lg p-3 mt-2">
+                <div class="flex items-start gap-2 text-left">
+                    <i class="pi pi-info-circle text-primary mt-0.5"></i>
+                    <p class="text-xs sm:text-sm text-surface-600 dark:text-surface-400 m-0">
+                        {{ 'You\'ll be notified once the review is complete.' | translate }}
+                        Status: <span class="font-semibold text-amber-600 dark:text-amber-400">{{ 'Pending review' | translate }}</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <ng-template pTemplate="footer">
+        <div class="flex justify-end">
+            <p-button label="{{ 'Got it' | translate }}"
+                      icon="pi pi-check"
+                      severity="success"
+                      styleClass="w-full sm:w-auto"
+                      (onClick)="closeVerifySuccessDialog()" />
+        </div>
+    </ng-template>
+</p-dialog>
+
+<!-- for error -->
+ <p-dialog [(visible)]="showVerifyErrorDialog"
+          [modal]="true"
+          [style]="{ width: '95%', maxWidth: '440px' }"
+          [closable]="false"
+          [draggable]="false"
+          [resizable]="false">
+
+    <ng-template pTemplate="header">
+        <div class="flex items-center gap-2">
+            <i class="pi pi-times-circle text-red-500 text-2xl"></i>
+            <span class="font-semibold text-base sm:text-lg">
+                {{ 'Submission Failed' | translate }}
+            </span>
+        </div>
+    </ng-template>
+
+    <div class="py-2 sm:py-3">
+        <div class="text-center space-y-3 sm:space-y-4">
+            <div class="mx-auto w-16 h-16 rounded-full
+                        bg-red-100 dark:bg-red-500/20
+                        text-red-600 dark:text-red-300
+                        flex items-center justify-center">
+                <i class="pi pi-exclamation-triangle text-3xl"></i>
+            </div>
+
+            <p class="text-sm sm:text-base text-surface-700 dark:text-surface-200 leading-relaxed m-0">
+                {{ verifyErrorMessage || 'Something went wrong. Please try again.' | translate }}
+            </p>
+        </div>
+    </div>
+
+    <ng-template pTemplate="footer">
+        <div class="flex justify-end">
+            <p-button label="Close"
+                      icon="pi pi-times"
+                      severity="danger"
+                      [outlined]="true"
+                      styleClass="w-full sm:w-auto"
+                      (onClick)="closeVerifyErrorDialog()" />
+        </div>
+    </ng-template>
+</p-dialog>

@@ -1,0 +1,55 @@
+<section class="col-span-12">
+  <div class="mb-3 flex flex-wrap items-end justify-between gap-2">
+    <div>
+      <h2 class="m-0 text-base font-semibold text-slate-800 sm:text-lg">Referral Overview</h2>
+      <p class="mt-1 m-0 text-xs text-slate-500 sm:text-sm">
+        People you invited, and who are actively lending
+      </p>
+    </div>
+    <p-button
+      label="View details"
+      icon="pi pi-arrow-right"
+      iconPos="right"
+      styleClass="referral-view-btn"
+      routerLink="/app/detail/referrals"
+    />
+  </div>
+
+  <div class="referral-grid">
+    <article class="referral-card">
+      <p class="card-label">Total Referral Users</p>
+      <p class="card-value">{{ totalReferralUsers }}</p>
+      <p class="card-note">
+        Everyone who joined with your invite link. Full list is available on the details page.
+      </p>
+      <div class="stat-strip">
+        <div class="stat-item">
+          <span>Pending joins</span>
+          <strong>{{ pendingReferralUsers }}</strong>
+        </div>
+        <div class="stat-item">
+          <span>Today's income</span>
+          <strong class="income">${{ todayReferralIncome | number: '1.2-2' }}</strong>
+        </div>
+      </div>
+    </article>
+
+    <article class="referral-card">
+      <p class="card-label">Active Lending Referrals</p>
+      <p class="card-value">{{ activeLenderCount }}</p>
+      <p class="card-note">
+        Referrals who paid in and are lending on the platform — this is where your returns come from.
+      </p>
+      <div class="stat-strip">
+        <div class="stat-item">
+          <span>Their total pay-in</span>
+          <strong>${{ activeLendersPayInTotal | number: '1.0-0' }}</strong>
+        </div>
+        <div class="stat-item">
+          <span>Your referral income</span>
+          <strong class="income">${{ activeLendersIncomeTotal | number: '1.2-2' }}</strong>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>

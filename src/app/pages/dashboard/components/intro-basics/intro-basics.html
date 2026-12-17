@@ -1,0 +1,482 @@
+<section class="col-span-12 intro-basics">
+  <div class="mb-3 flex flex-wrap items-end justify-between gap-2">
+    <div>
+      <h2 class="m-0 text-base font-semibold text-slate-800 sm:text-lg">Getting Started</h2>
+      <p class="mt-1 m-0 text-xs text-slate-500 sm:text-sm">
+        A quick intro to investing with Crediluxa
+      </p>
+    </div>
+  </div>
+
+  <div class="intro-grid">
+  <div class="intro-stack intro-cell-7">
+  <article class="intro-carousel-shell rounded-2xl">
+    <p-carousel
+      [value]="slides"
+      [numVisible]="1"
+      [numScroll]="1"
+      [circular]="true"
+      [autoplayInterval]="4500"
+      [responsiveOptions]="responsiveOptions"
+    
+      styleClass="intro-carousel"
+    >
+      <ng-template let-slide pTemplate="item">
+        @if (slide.banner) {
+          <a
+            class="intro-banner m-1 sm:m-2"
+            [routerLink]="slide.ctaLink"
+            [attr.aria-label]="slide.title + '. ' + slide.description + ' ' + slide.ctaLabel"
+          >
+            <img
+              [src]="slide.image"
+              [alt]="slide.title + '. ' + slide.description"
+              width="1236"
+              height="612"
+              loading="lazy"
+            />
+          </a>
+        } @else {
+          <div class="intro-slide m-1 sm:m-2">
+            <div class="intro-slide-media relative mb-3">
+              <img [src]="slide.image" [alt]="slide.title" class="intro-slide-image" loading="lazy" />
+              <p-tag
+                [value]="slide.tag"
+                [severity]="slide.tagSeverity"
+                styleClass="intro-slide-tag"
+              />
+            </div>
+
+            <h3 class="intro-slide-title">{{ slide.title }}</h3>
+            <p class="intro-slide-text">{{ slide.description }}</p>
+
+            <div class="intro-slide-actions">
+              <p-button
+                [label]="slide.ctaLabel"
+                styleClass="intro-primary-btn"
+                [routerLink]="slide.ctaLink"
+              />
+            </div>
+          </div>
+        }
+      </ng-template>
+    </p-carousel>
+  </article>
+
+  <a class="verify-cta-card" routerLink="/app/page/help-center">
+    <div class="verify-cta-left">
+      <span class="verify-cta-icon" aria-hidden="true">
+        <i class="pi pi-id-card"></i>
+      </span>
+      <div class="min-w-0">
+        <p class="verify-cta-title">Complete your document verification</p>
+        <p class="verify-cta-sub">Verify your identity to start lending on the marketplace</p>
+      </div>
+    </div>
+    <span class="verify-cta-go">
+      Go
+    </span>
+  </a>
+  </div>
+
+  <article class="how-it-works-card intro-cell-5">
+    <div class="how-it-works-head">
+      <h3 class="how-it-works-title">How It Works</h3>
+      <p class="how-it-works-sub">Use the arrows to move through each step</p>
+    </div>
+
+    <p-carousel
+      [value]="howItWorksSteps"
+      [numVisible]="1"
+      [numScroll]="1"
+      [circular]="false"
+      [autoplayInterval]="0"
+      [responsiveOptions]="howItWorksResponsiveOptions"
+      [showIndicators]="true"
+      [showNavigators]="true"
+      styleClass="how-it-works-carousel"
+    >
+      <ng-template let-step pTemplate="item">
+        <figure class="how-step-media">
+          <img
+            [src]="step.image"
+            [alt]="'Step ' + step.step + ': ' + step.title + '. ' + step.description"
+            width="640"
+            height="600"
+            loading="lazy"
+          />
+        </figure>
+      </ng-template>
+    </p-carousel>
+  </article>
+
+  <article class="diversify-card intro-cell-5">
+    <p class="diversify-eyebrow">Strategy to grow wealth</p>
+    <h3 class="diversify-title">Diversify your portfolio</h3>
+    <h4 class="diversify-headline">
+      Diversify Your Investments Across 100+ Loans, not just one
+    </h4>
+    <p class="diversify-copy">
+      Spread your investment across 100+ loans instead of relying on a single borrower.
+      Diversification helps reduce the impact of individual loan defaults and supports more
+      consistent portfolio performance.
+    </p>
+
+    <label class="diversify-label" for="invest-amount">Enter amount to invest in loans</label>
+    <div class="diversify-input-wrap">
+      <span class="diversify-currency">$</span>
+      <input
+        id="invest-amount"
+        pInputText
+        type="number"
+        min="1"
+        [(ngModel)]="investAmount"
+        placeholder="50"
+        class="diversify-input w-full"
+      />
+    </div>
+
+    <div class="diversify-badges">
+      @for (amount of quickAmounts; track amount) {
+        <button
+          type="button"
+          class="diversify-badge"
+          [class.active]="isQuickSelected(amount)"
+          (click)="selectQuickAmount(amount)"
+        >
+          ${{ amount }}
+        </button>
+      }
+    </div>
+
+    <p-button
+      label="Get Started"
+      styleClass="w-full diversify-start-btn"
+      (onClick)="getStarted()"
+    />
+  </article>
+
+  <article class="trending-card intro-cell-7">
+    <div class="trending-top">
+      <div>
+        <p class="trending-label">Trending Opportunities</p>
+        <h3 class="trending-title">Explore Trending Loan Opportunities</h3>
+      </div>
+      <span class="trending-live">
+        <span class="trending-live-dot" aria-hidden="true"></span>
+        {{ liveLoanCount | number }} Loans Live
+      </span>
+    </div>
+
+    <p class="trending-copy">
+      Discover popular loan opportunities, diversify your investments, and explore borrowers with
+      different repayment schedules.
+    </p>
+
+    <div class="trending-features">
+      @for (feature of trendingFeatures; track feature.title) {
+        <div class="trending-feature">
+          <img [src]="feature.image" [alt]="feature.title" class="trending-feature-img" loading="lazy" />
+          <p class="trending-feature-title">{{ feature.title }}</p>
+        </div>
+      }
+    </div>
+
+    <div class="trending-badges">
+      @for (badge of trendingBadges; track badge.title) {
+        <a class="trending-badge" [routerLink]="badge.link">
+          <img [src]="badge.image" alt="" class="trending-badge-img" width="96" height="96" loading="lazy" />
+          <span class="min-w-0">
+            <span class="trending-badge-title">{{ badge.title }}</span>
+            <span class="trending-badge-desc">{{ badge.description }}</span>
+          </span>
+        </a>
+      }
+    </div>
+
+    <p-button
+      label="Browse Trending Loans"
+      styleClass="w-full trending-cta-btn"
+      routerLink="/app/page/marketplace"
+    />
+  </article>
+
+  <article class="trust-card intro-cell-5">
+    <div class="trust-head">
+      <h3 class="trust-title">Why investors trust Crediluxa</h3>
+      <p class="trust-sub">Use the arrows to see what builds confidence</p>
+    </div>
+
+    <p-carousel
+      [value]="trustSlides"
+      [numVisible]="1"
+      [numScroll]="1"
+      [circular]="false"
+      [autoplayInterval]="0"
+      [responsiveOptions]="trustResponsiveOptions"
+      [showIndicators]="true"
+      [showNavigators]="true"
+      styleClass="trust-carousel"
+    >
+      <ng-template let-slide pTemplate="item">
+        <figure class="trust-slide">
+          <div class="trust-slide-media">
+            <img
+              [src]="slide.image"
+              [alt]="slide.title + '. ' + slide.description"
+              width="640"
+              height="928"
+              loading="lazy"
+            />
+          </div>
+        </figure>
+      </ng-template>
+    </p-carousel>
+  </article>
+
+  <article class="tenure-card intro-cell-7">
+    <div class="tenure-head">
+      <div class="min-w-0">
+        <h3 class="tenure-title">Diversify by loan tenure</h3>
+        <p class="tenure-sub">
+          Showing: <strong>{{ tenureViewLabel }}</strong>
+        </p>
+      </div>
+      <button
+        type="button"
+        class="tenure-toggle"
+        (click)="toggleTenureView()"
+        [attr.aria-label]="'Switch to ' + (tenureView === 'monthly' ? 'daily' : 'monthly') + ' repayment loans'"
+        title="Switch repayment view"
+      >
+        <i class="pi pi-sort-alt"></i>
+      </button>
+    </div>
+
+    <div class="tenure-list">
+      @for (card of tenureCards; track card.term + card.tenure) {
+        <div class="tenure-item">
+          <div class="tenure-item-main">
+            <span
+              class="tenure-term"
+              [class.tenure-term-mid]="card.term === 'Mid Term'"
+            >
+              {{ card.term }}
+            </span>
+
+            <dl class="tenure-details">
+              <div>
+                <dt>Loan Tenure</dt>
+                <dd>{{ card.tenure }}</dd>
+              </div>
+              <div>
+                <dt>Min. investment</dt>
+                <dd>${{ card.minInvestment }}</dd>
+              </div>
+              <div>
+                <dt>Repayment</dt>
+                <dd>{{ card.repayment }}</dd>
+              </div>
+              <div>
+                <dt>Historical Returns</dt>
+                <dd>{{ card.returns }} <span>(p.a.)</span></dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="tenure-item-action">
+            <p-button
+              label="Invest now"
+              size="small"
+              styleClass="tenure-invest-btn"
+              routerLink="/app/page/marketplace"
+            />
+          </div>
+        </div>
+      }
+    </div>
+
+    <p class="tenure-note">Note: Historical returns do not guarantee future returns.</p>
+  </article>
+
+  <article class="rated-card intro-cell-6">
+    <div class="rated-media">
+      <img [src]="ratedImage" alt="Trusted and highly rated lending platform" loading="lazy" />
+    </div>
+
+    <div class="rated-body">
+      <h3 class="rated-title">Trusted &amp; highly rated</h3>
+
+      <div class="rated-stats">
+        @for (stat of ratedStats; track stat.label) {
+          <div class="rated-stat">
+            <img [src]="stat.image" alt="" class="rated-stat-img" width="96" height="96" loading="lazy" />
+            <div class="min-w-0">
+              <p class="rated-stat-value">{{ stat.value }}</p>
+              <p class="rated-stat-label">{{ stat.label }}</p>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </article>
+
+  <div class="intro-stack intro-cell-6">
+  <article class="video-card">
+    <section class="video-featured" aria-labelledby="featured-in-title">
+      <h4 class="video-featured-title" id="featured-in-title">Proudly featured in</h4>
+      <div class="featured-grid">
+        @for (outlet of featuredIn; track outlet.name) {
+          <div class="featured-tile">
+            <img [src]="outlet.image" [alt]="outlet.name" loading="lazy" />
+          </div>
+        }
+      </div>
+    </section>
+    <div class="video-head">
+      <h3 class="video-title">Know more about us</h3>
+      <p class="video-sub">Use the arrows to browse videos</p>
+    </div>
+
+    <p-carousel
+      [value]="aboutVideos"
+      [numVisible]="1"
+      [numScroll]="1"
+      [circular]="false"
+      [autoplayInterval]="0"
+      [responsiveOptions]="videoResponsiveOptions"
+      [showIndicators]="true"
+      [showNavigators]="true"
+      styleClass="video-carousel"
+    >
+      <ng-template let-video pTemplate="item">
+        <div class="video-slide">
+          <div class="video-frame">
+            @if (video.src) {
+              <video
+                class="video-player"
+                controls
+                preload="metadata"
+                [attr.poster]="video.poster || null"
+                [src]="video.src"
+              ></video>
+            } @else {
+              <div class="video-empty">
+                <span class="video-empty-icon" aria-hidden="true">
+                  <i class="pi pi-play"></i>
+                </span>
+                <span class="video-empty-text">Video coming soon</span>
+              </div>
+            }
+          </div>
+          <p class="video-slide-title">{{ video.title }}</p>
+        </div>
+      </ng-template>
+    </p-carousel>
+  </article>
+  </div>
+
+  <article class="testimonial-card intro-cell-12">
+    <div class="testimonial-head">
+      <h3 class="testimonial-heading">Hear from our investors</h3>
+      <p class="testimonial-sub">Use the arrows to read more</p>
+    </div>
+
+    <p-carousel
+      [value]="testimonials"
+      [numVisible]="2"
+      [numScroll]="1"
+      [circular]="false"
+      [autoplayInterval]="0"
+      [responsiveOptions]="testimonialResponsiveOptions"
+      [showIndicators]="true"
+      [showNavigators]="true"
+      styleClass="testimonial-carousel"
+    >
+      <ng-template let-item pTemplate="item">
+        <figure class="testimonial">
+          <i class="pi pi-comment testimonial-mark" aria-hidden="true"></i>
+          <blockquote class="testimonial-quote">{{ item.quote }}</blockquote>
+
+          <figcaption class="testimonial-footer">
+            <div class="testimonial-person">
+              <p-avatar
+                icon="pi pi-user"
+                shape="circle"
+                size="large"
+                styleClass="testimonial-avatar"
+              />
+              <div class="min-w-0">
+                <p class="testimonial-name">{{ item.name }}</p>
+                <p class="testimonial-country">
+                  <i class="pi pi-map-marker"></i>
+                  {{ item.country }}
+                </p>
+              </div>
+            </div>
+
+            <div class="testimonial-rating" [attr.aria-label]="item.rating + ' out of 5 stars'">
+              @for (n of starScale; track n) {
+                <i [class]="n <= item.rating ? 'pi pi-star-fill' : 'pi pi-star'"></i>
+              }
+            </div>
+          </figcaption>
+        </figure>
+      </ng-template>
+    </p-carousel>
+  </article>
+
+  <article class="faq-card intro-cell-7">
+    <div class="faq-head">
+      <h3 class="faq-heading">Question &amp; Answers</h3>
+      <p class="faq-sub">Quick answers to common questions about lending</p>
+    </div>
+
+    <p-accordion [value]="'0'" styleClass="faq-accordion">
+      @for (faq of faqs; track faq.question; let i = $index) {
+        <p-accordion-panel [value]="'' + i">
+          <p-accordion-header>{{ faq.question }}</p-accordion-header>
+          <p-accordion-content>
+            <p class="faq-answer">{{ faq.answer }}</p>
+          </p-accordion-content>
+        </p-accordion-panel>
+      }
+    </p-accordion>
+  </article>
+
+  <article class="assurance-card intro-cell-5">
+    <div class="assurance-top">
+      <p class="assurance-eyebrow">{{ platformName }}</p>
+      <h3 class="assurance-title">No.1 <span>P2P lending platform</span></h3>
+      <span class="assurance-badge">
+        <i class="pi pi-verified" aria-hidden="true"></i>
+        Registered NBFC-P2P
+      </span>
+    </div>
+
+    <div class="assurance-points">
+      <div class="assurance-point">
+        <span class="assurance-point-icon tone-indigo"><i class="pi pi-shield" aria-hidden="true"></i></span>
+        <p>Borrowers go through <strong>650+ verification checks</strong> before getting listed.</p>
+      </div>
+      <div class="assurance-point">
+        <span class="assurance-point-icon tone-teal"><i class="pi pi-chart-line" aria-hidden="true"></i></span>
+        <p><strong>$230 Cr+</strong> interest earned on the platform in FY25-26</p>
+      </div>
+    </div>
+
+    <div class="assurance-disclaimer">
+      <p class="assurance-disclaimer-title">Risk Disclaimer:</p>
+      <ol>
+        <li>
+          P2P lending investments are subject to risk.
+          <a routerLink="/app/page/help-center">Click here</a> to understand the risk involved.
+        </li>
+        <li>
+          Principal Loss (NPA) is calculated after the loan crosses 90 days of delay from the last due date.
+        </li>
+      </ol>
+    </div>
+  </article>
+</div>
+</section>

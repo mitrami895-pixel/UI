@@ -1,0 +1,99 @@
+:host {
+  display: contents;
+}
+
+:host ::ng-deep .referral-view-btn {
+  font-weight: 700;
+  background: #0099e3;
+  border-color: #0099e3;
+  color: #ffffff;
+
+  &:hover {
+    background: #0088cc !important;
+    border-color: #0088cc !important;
+    color: #ffffff !important;
+  }
+}
+
+.referral-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.85rem;
+}
+
+.referral-card {
+  border-radius: 1rem;
+  border: 1px solid rgba(0, 153, 227, 0.16);
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.95),
+    rgba(234, 247, 254, 0.72) 55%,
+    rgba(224, 242, 254, 0.55)
+  );
+  box-shadow: 0 8px 22px rgba(0, 153, 227, 0.07);
+  padding: 1rem 1.05rem 1.1rem;
+}
+
+.card-label {
+  margin: 0;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(0, 153, 227, 0.8);
+}
+
+.card-value {
+  margin: 0.35rem 0 0;
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #0f172a;
+}
+
+.card-note {
+  margin: 0.35rem 0 0.9rem;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: #64748b;
+}
+
+.stat-strip {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.55rem;
+}
+
+.stat-item {
+  border-radius: 0.75rem;
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(0, 153, 227, 0.12);
+  padding: 0.65rem 0.75rem;
+
+  span {
+    display: block;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #64748b;
+  }
+
+  strong {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 1rem;
+    font-weight: 800;
+    color: #0f172a;
+
+    &.income {
+      color: #047857;
+    }
+  }
+}
+
+@media (min-width: 768px) {
+  .referral-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

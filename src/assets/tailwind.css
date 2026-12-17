@@ -1,0 +1,25 @@
+@import 'tailwindcss';
+@import 'tailwindcss-primeui';
+@custom-variant dark (&:where(.app-dark, .app-dark *));
+
+@theme {
+    --breakpoint-sm: 576px;
+    --breakpoint-md: 768px;
+    --breakpoint-lg: 992px;
+    --breakpoint-xl: 1200px;
+    --breakpoint-2xl: 1920px;
+}
+@theme {
+    /* Brand blue (#0099e3) ramp - used by dashboard utilities like text-brand-600, bg-brand-100 */
+    --color-brand-50: #eaf7fe;
+    --color-brand-100: #cdeefc;
+    --color-brand-200: #9bdcf9;
+    --color-brand-300: #62c6f3;
+    --color-brand-400: #2faceb;
+    --color-brand-500: #0099e3;
+    --color-brand-600: #007ec0;
+    --color-brand-700: #00659b;
+    --color-brand-800: #004f7a;
+    --color-brand-900: #003c5c;
+    --color-brand-950: #00243a;
+}

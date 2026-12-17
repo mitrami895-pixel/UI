@@ -1,0 +1,10 @@
+<section class="col-span-12" aria-label="Shortcuts">
+  <div class="shortcut-grid">
+    @for (card of cards; track card.name) {
+      <a class="shortcut-card" [routerLink]="card.link">
+        <img class="shortcut-img" [src]="card.image" alt="" />
+        <span class="shortcut-name">{{ card.name }}</span>
+      </a>
+    }
+  </div>
+</section>

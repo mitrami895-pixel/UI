@@ -1,0 +1,97 @@
+﻿<div class="col-span-12">
+  <section aria-label="Lending account balance">
+    <div class="balance-welcome">
+      <div class="balance-welcome-copy">
+        <p class="balance-welcome-hello">Welcome back to <span class="platform-name">Crediluxa</span>!</p>
+        <p class="balance-welcome-note">
+          <span class="balance-welcome-hey">Hey {{ displayUserName }} <span class="balance-welcome-wave" aria-hidden="true"><img src="assets/media/images/dashboard/banner/waving-hand.jpg" alt="" /></span></span>
+          <span class="balance-welcome-hint">check your balance, investments and profits here.</span>
+        </p>
+      </div>
+      <img class="balance-welcome-user" src="assets/media/images/dashboard/banner/avatar.jpg" alt="{{ displayUserName }}" />
+    </div>
+
+    <div class="balance-top mb-3 flex flex-nowrap items-end justify-between gap-2 sm:gap-3">
+      <div class="balance-total min-w-0 flex-1">
+        <p class="balance-total-label text-[11px] font-semibold uppercase tracking-[0.1em] text-brand-600/80 sm:text-xs">
+          Total Balance
+        </p>
+        <p class="balance-total-value truncate text-4xl font-bold text-slate-900 sm:text-5xl md:text-6xl">
+          ${{ availableBalance | number: '1.2-2' }}
+        </p>
+      </div>
+
+      <div class="balance-actions shrink-0 ml-auto">
+        <p-button
+          label="Deposit"
+          icon="pi pi-plus"
+          styleClass="balance-payin-btn"
+          routerLink="/app/detail/pay-in"
+        />
+      </div>
+    </div>
+
+    <a
+      class="highlight-block bonus-hub-card mb-3"
+      routerLink="/app/page/referral-rewards"
+      aria-label="Open Bonus Hub"
+    >
+      <img
+        class="bonus-details-img"
+        src="assets/media/images/dashboard/banner/bonus.png"
+        alt=""
+        aria-hidden="true"
+      />
+      <div class="bonus-hub-copy min-w-0 flex-1">
+        <p class="bonus-hub-name">Bonus Reward</p>
+        <p class="bonus-hub-amount">${{ welcomeBonus | number: '1.2-2' }}</p>
+        <p class="bonus-hub-voucher">Crediluxa reward card voucher</p>
+        <span class="bonus-claim-badge">
+          Claim Now
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="bonus-claim-arrow"
+            aria-hidden="true"
+          >
+            <path d="m9 18 6-6-6-6" />
+          </svg>
+        </span>
+      </div>
+      <div class="bonus-hub-side">
+        <span class="bonus-hub-link">Bonus Hub</span>
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="bonus-hub-arrow"
+          aria-hidden="true"
+        >
+          <path d="m9 18 6-6-6-6" />
+        </svg>
+      </div>
+    </a>
+
+    <div class="grid grid-cols-2 gap-2.5 sm:gap-3">
+      <div class="metric-tile">
+        <p class="metric-label">Interest Earned</p>
+        <p class="metric-value text-earned">${{ interestEarned | number: '1.2-2' }}</p>
+      </div>
+      <div class="metric-tile">
+        <p class="metric-label">Referral Earnings</p>
+        <p class="metric-value text-earned">${{ totalReferralEarnings | number: '1.2-2' }}</p>
+      </div>
+    </div>
+  </section>
+</div>

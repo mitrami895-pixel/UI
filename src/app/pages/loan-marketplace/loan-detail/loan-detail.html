@@ -1,0 +1,450 @@
+<div class="detail-page loan-detail">
+  @if (notFound) {
+    <div class="panel empty-state p-6 text-center">
+      <i class="pi pi-exclamation-circle empty-icon"></i>
+      <p class="m-0 mt-3 font-semibold text-slate-800">Loan listing not found</p>
+      <p class="mt-1 mb-4 m-0 text-sm text-slate-500">This borrower loan may no longer be available in the marketplace.</p>
+      <p-button label="Back to Loan Marketplace" icon="pi pi-arrow-left" (onClick)="backToMarketplace()" />
+    </div>
+  } @else if (loan) {
+    <!-- 1. Borrower Header -->
+    <section class="panel borrower-header mb-4 p-4">
+      <p-button
+        label="Back to Loan Marketplace"
+        icon="pi pi-arrow-left"
+        styleClass="marketplace-back-btn"
+        (onClick)="backToMarketplace()"
+      />
+
+      <div class="header-main">
+        <div class="borrower-identity">
+          <p-avatar
+            [label]="loan.avatarInitials"
+            shape="circle"
+            size="xlarge"
+            styleClass="borrower-avatar"
+          />
+          <div class="min-w-0">
+            <div class="name-row">
+              <h1 class="borrower-name">{{ loan.username }}</h1>
+              @if (loan.verified) {
+                <p-tag value="Verified" severity="success" icon="pi pi-verified" />
+              }
+            </div>
+            <p class="id-line">{{ loan.borrowerId }} · {{ loan.id }}</p>
+            <div class="header-tags">
+              <p-tag [value]="loan.loanStatus" [severity]="statusSeverity(loan.loanStatus)" />
+              <p-tag
+                [value]="'Risk ' + loan.riskCategory"
+                [severity]="riskSeverity(loan.riskCategory)"
+              />
+              <span class="score-pill">App Score {{ loan.appScore }} / 1000</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Loan Overview -->
+    <section class="panel mb-4 p-4">
+      <h2 class="section-title">Loan Overview</h2>
+      <div class="overview-highlights">
+        <div class="highlight-card accent-indigo">
+          <span class="stat-label"><i class="pi pi-wallet"></i> Approved Loan Amount</span>
+          <p class="big-value">${{ loan.approvedLoanAmount | number: '1.0-0' }}</p>
+        </div>
+        <div class="highlight-card accent-teal">
+          <span class="stat-label"><i class="pi pi-percentage"></i> Daily Interest Rate</span>
+          <p class="big-value">{{ loan.annualInterestRate | number: '1.2-2' }}% <small>/ day</small></p>
+        </div>
+        <div class="highlight-card accent-green">
+          <span class="stat-label"><i class="pi pi-money-bill"></i> Available Funding</span>
+          <p class="big-value">${{ loan.availableFunding | number: '1.0-0' }}</p>
+        </div>
+      </div>
+
+      <div class="info-grid mt-4">
+        <div class="info-item">
+          <span class="stat-label">Loan ID</span>
+          <p class="info-value mono">{{ loan.id }}</p>
+        </div>
+        <div class="info-item">
+          <span class="stat-label">Loan Type</span>
+          <p class="info-value">{{ loan.loanType }}</p>
+        </div>
+        <div class="info-item">
+          <span class="stat-label">Loan Amount Requested</span>
+          <p class="info-value">${{ loan.requestedLoanAmount | number: '1.0-0' }}</p>
+        </div>
+        <div class="info-item">
+          <span class="stat-label">Already Funded</span>
+          <p class="info-value">${{ loan.fundedAmount | number: '1.0-0' }}</p>
+        </div>
+        <div class="info-item">
+          <span class="stat-label">Loan Tenure</span>
+          <p class="info-value">{{ loan.loanTenureMonths }} Months</p>
+        </div>
+        <div class="info-item">
+          <span class="stat-label">Repayment Frequency</span>
+          <p class="info-value">{{ loan.repaymentFrequency }}</p>
+        </div>
+        <div class="info-item">
+          <span class="stat-label">Loan Repayment Status</span>
+          <p class="info-value">{{ loan.repaymentStatus }}</p>
+        </div>
+        <div class="info-item">
+          <span class="stat-label">Loan Approval Date</span>
+          <p class="info-value">{{ loan.approvalDate }}</p>
+        </div>
+        <div class="info-item info-span-2">
+          <span class="stat-label">Loan Purpose</span>
+          <p class="info-value">{{ loan.loanPurpose }}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Investment Illustration -->
+    <section class="investment-grid mb-3">
+      <div class="panel invest-card p-4">
+        <h2 class="section-title">Your Investment</h2>
+        <p class="invest-amount">${{ loan.illustrativeInvestment | number: '1.0-0' }}</p>
+        <p class="invest-sub">Illustrative investment amount</p>
+      </div>
+      <div class="panel invest-card return-card p-4">
+        <h2 class="section-title">Estimated Return</h2>
+        <p class="invest-amount return-amount">${{ estimatedTotal(loan) | number: '1.0-0' }}</p>
+        <p class="invest-sub">Estimated total repayment over {{ tenureLabel(loan) }}</p>
+        <ul class="return-breakdown">
+          <li><span>Principal</span><strong>${{ loan.illustrativeInvestment | number: '1.0-0' }}</strong></li>
+          <li><span>Estimated Interest</span><strong>${{ estimatedInterest(loan) | number: '1.0-0' }}</strong></li>
+          <li class="total"><span>Estimated Total</span><strong>${{ estimatedTotal(loan) | number: '1.0-0' }}</strong></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 4. Disclaimer -->
+    <div class="disclaimer-box mb-4">
+      <i class="pi pi-info-circle"></i>
+      <p>
+        Returns shown are estimates for illustrative purposes only. Actual repayments may differ depending
+        on agreed loan terms, repayment performance and applicable fees. Investments are subject to risk and
+        repayment is not guaranteed.
+      </p>
+    </div>
+
+    <!-- 5. Professional Details -->
+    <section class="panel mb-4 p-4">
+      <h2 class="section-title">Professional Details</h2>
+      @if (loan.loanType === 'Business Loan' && loan.business) {
+        <div class="info-grid">
+          <div class="info-item">
+            <span class="stat-label">Business Name</span>
+            <p class="info-value">{{ loan.business.businessName }}</p>
+          </div>
+          <div class="info-item">
+            <span class="stat-label">Business Category</span>
+            <p class="info-value">{{ loan.business.businessCategory }}</p>
+          </div>
+          <div class="info-item">
+            <span class="stat-label">Business Registration Status</span>
+            <p class="info-value">{{ loan.business.registrationStatus }}</p>
+          </div>
+          <div class="info-item">
+            <span class="stat-label">Years in Operation</span>
+            <p class="info-value">{{ loan.business.yearsInOperation }} years</p>
+          </div>
+          <div class="info-item">
+            <span class="stat-label">Business Location</span>
+            <p class="info-value">{{ loan.business.businessLocation }}</p>
+          </div>
+          <div class="info-item">
+            <span class="stat-label">Annual Revenue Range</span>
+            <p class="info-value">{{ loan.business.annualRevenueRange }}</p>
+          </div>
+          <div class="info-item">
+            <span class="stat-label">Business Verification Status</span>
+            <p-tag
+              [value]="loan.business.verificationStatus"
+              [severity]="verificationSeverity(loan.business.verificationStatus)"
+            />
+          </div>
+          <div class="info-item info-span-2">
+            <span class="stat-label">Business Description</span>
+            <p class="info-value muted">{{ loan.business.description }}</p>
+          </div>
+        </div>
+      } @else if (loan.employment) {
+        <div class="info-grid">
+          <div class="info-item">
+            <span class="stat-label">Employment Type</span>
+            <p class="info-value">{{ loan.employment.employmentType }}</p>
+          </div>
+          <div class="info-item">
+            <span class="stat-label">Employer Name</span>
+            <p class="info-value">{{ loan.employment.employerName }}</p>
+          </div>
+          <div class="info-item">
+            <span class="stat-label">Employment Duration</span>
+            <p class="info-value">{{ loan.employment.employmentDuration }}</p>
+          </div>
+          <div class="info-item">
+            <span class="stat-label">Monthly Income Range</span>
+            <p class="info-value">{{ loan.employment.monthlyIncomeRange }}</p>
+          </div>
+          <div class="info-item">
+            <span class="stat-label">Income Verification Status</span>
+            <p-tag
+              [value]="loan.employment.incomeVerification"
+              [severity]="verificationSeverity(loan.employment.incomeVerification)"
+            />
+          </div>
+          <div class="info-item">
+            <span class="stat-label">Professional Category</span>
+            <p class="info-value">{{ loan.employment.professionalCategory }}</p>
+          </div>
+        </div>
+      }
+    </section>
+
+    <!-- 6. Personal Details -->
+    <section class="panel mb-4 p-4">
+      <h2 class="section-title">Personal Details</h2>
+      <div class="info-grid">
+        <div class="info-item">
+          <span class="stat-label">Borrower Name</span>
+          <p class="info-value">{{ loan.username }}</p>
+        </div>
+        <div class="info-item">
+          <span class="stat-label">Borrower ID</span>
+          <p class="info-value mono">{{ loan.borrowerId }}</p>
+        </div>
+        <div class="info-item">
+          <span class="stat-label">Location</span>
+          <p class="info-value">{{ loan.location }}</p>
+        </div>
+        <div class="info-item">
+          <span class="stat-label">Age Range</span>
+          <p class="info-value">{{ loan.ageRange }}</p>
+        </div>
+        <div class="info-item">
+          <span class="stat-label">Profile Verification</span>
+          <p-tag [value]="loan.profileVerification" [severity]="verificationSeverity(loan.profileVerification)" />
+        </div>
+        <div class="info-item">
+          <span class="stat-label">Identity Verification</span>
+          <p-tag [value]="loan.identityVerification" [severity]="verificationSeverity(loan.identityVerification)" />
+        </div>
+        <div class="info-item">
+          <span class="stat-label">Contact Verification</span>
+          <p-tag [value]="loan.contactVerification" [severity]="verificationSeverity(loan.contactVerification)" />
+        </div>
+        <div class="info-item">
+          <span class="stat-label">Registration Date</span>
+          <p class="info-value">{{ loan.registrationDate }}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Risk Assessment -->
+    <section class="panel mb-4 p-4">
+      <h2 class="section-title">Risk Assessment &amp; Credit Score</h2>
+
+      <div class="score-boards">
+        <div class="score-board">
+          <div class="score-ring" [ngStyle]="scoreRingStyle(loan.bureauScore, 850)">
+            <div class="score-ring-inner">
+              <strong>{{ loan.bureauScore }}</strong>
+              <span>/ 850</span>
+            </div>
+          </div>
+          <div>
+            <p class="score-board-title">Bureau Score</p>
+            <p class="score-board-sub">External credit assessment</p>
+            <p-tag [value]="loan.bureauClassification" severity="info" />
+          </div>
+        </div>
+        <div class="score-board">
+          <div class="score-ring" [ngStyle]="scoreRingStyle(loan.appScore, 1000)">
+            <div class="score-ring-inner">
+              <strong>{{ loan.appScore }}</strong>
+              <span>/ 1000</span>
+            </div>
+          </div>
+          <div>
+            <p class="score-board-title">App Score</p>
+            <p class="score-board-sub">Platform proprietary assessment</p>
+            <p-tag [value]="loan.appScoreClassification" severity="success" />
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid mt-4">
+        <div class="info-item">
+          <span class="stat-label">Risk Category</span>
+          <p-tag [value]="'Category ' + loan.riskCategory" [severity]="riskSeverity(loan.riskCategory)" />
+        </div>
+        <div class="info-item">
+          <span class="stat-label">Risk Assessment Date</span>
+          <p class="info-value">{{ loan.riskAssessmentDate }}</p>
+        </div>
+        <div class="info-item">
+          <span class="stat-label">Identity Verification Status</span>
+          <p-tag [value]="loan.identityVerification" [severity]="verificationSeverity(loan.identityVerification)" />
+        </div>
+        <div class="info-item">
+          <span class="stat-label">Business Verification Status</span>
+          <p-tag
+            [value]="loan.businessVerificationStatus"
+            [severity]="verificationSeverity(loan.businessVerificationStatus)"
+          />
+        </div>
+        <div class="info-item info-span-2">
+          <span class="stat-label">Repayment History Summary</span>
+          <p class="info-value muted">{{ loan.repaymentHistorySummary }}</p>
+        </div>
+        <div class="info-item info-span-2">
+          <span class="stat-label">Credit Assessment Summary</span>
+          <p class="info-value muted">{{ loan.creditAssessmentSummary }}</p>
+        </div>
+      </div>
+
+      <!-- 8. Investment Risk Information -->
+      <div class="risk-info-box mt-4">
+        <h3 class="risk-info-title"><i class="pi pi-shield"></i> Investment Risk Information</h3>
+        <p>
+          Lower interest rates may reflect different borrower financing preferences and loan conditions, but
+          interest rates alone do not establish borrower reliability. Review verified financial information,
+          repayment history, risk assessment and loan terms before making an investment decision.
+        </p>
+      </div>
+    </section>
+
+    <!-- 9. Loan Agreement & Terms -->
+    <section class="panel mb-4 p-4">
+      <div class="section-head">
+        <h2 class="section-title m-0">Loan Agreement &amp; Terms</h2>
+        <p-button
+          label="View Agreement"
+          icon="pi pi-file"
+          [outlined]="true"
+          severity="secondary"
+          styleClass="view-agreement-btn"
+        />
+      </div>
+
+      <h3 class="sub-title">Loan Details</h3>
+      <div class="info-grid">
+        <div class="info-item">
+          <span class="stat-label">Loan ID</span>
+          <p class="info-value mono">{{ loan.id }}</p>
+        </div>
+        <div class="info-item">
+          <span class="stat-label">Loan Type</span>
+          <p class="info-value">{{ loan.loanType }}</p>
+        </div>
+        <div class="info-item">
+          <span class="stat-label">Approved Loan Amount</span>
+          <p class="info-value">${{ loan.approvedLoanAmount | number: '1.0-0' }}</p>
+        </div>
+        <div class="info-item">
+          <span class="stat-label">Daily Interest Rate</span>
+          <p class="info-value">{{ loan.annualInterestRate | number: '1.2-2' }}% / day</p>
+        </div>
+        <div class="info-item">
+          <span class="stat-label">Loan Tenure</span>
+          <p class="info-value">{{ loan.loanTenureMonths }} Months</p>
+        </div>
+        <div class="info-item">
+          <span class="stat-label">Repayment Frequency</span>
+          <p class="info-value">{{ loan.repaymentFrequency }}</p>
+        </div>
+        <div class="info-item">
+          <span class="stat-label">Principal Repayment Terms</span>
+          <p class="info-value">{{ loan.principalRepaymentTerms }}</p>
+        </div>
+        <div class="info-item">
+          <span class="stat-label">Interest Calculation Method</span>
+          <p class="info-value">{{ loan.interestCalculationMethod }}</p>
+        </div>
+      </div>
+
+      <h3 class="sub-title">Fees and Charges</h3>
+      <div class="fees-list">
+        @for (fee of loan.fees; track fee.name) {
+          <div class="fee-card">
+            <div class="fee-head">
+              <strong>{{ fee.name }}</strong>
+              <p-tag [value]="'Charged to ' + fee.chargedTo" severity="secondary" />
+            </div>
+            <p class="fee-value">{{ fee.value }}</p>
+            <p class="fee-conditions">{{ fee.conditions }}</p>
+          </div>
+        }
+      </div>
+
+      <h3 class="sub-title">Agreement Information</h3>
+      <div class="info-grid">
+        <div class="info-item">
+          <span class="stat-label">Agreement Status</span>
+          <p class="info-value">{{ loan.agreementStatus }}</p>
+        </div>
+        <div class="info-item">
+          <span class="stat-label">Agreement Version</span>
+          <p class="info-value">{{ loan.agreementVersion }}</p>
+        </div>
+        <div class="info-item">
+          <span class="stat-label">Agreement Date</span>
+          <p class="info-value">{{ loan.agreementDate }}</p>
+        </div>
+        <div class="info-item">
+          <span class="stat-label">Agreement Availability</span>
+          <p class="info-value">{{ loan.agreementAvailability }}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. Additional Loan Information -->
+    <section class="panel mb-2 p-4">
+      <h2 class="section-title">Additional Loan Information</h2>
+      <div class="info-grid">
+        <div class="info-item">
+          <span class="stat-label">Loan Purpose</span>
+          <p class="info-value">{{ loan.loanPurpose }}</p>
+        </div>
+        <div class="info-item">
+          <span class="stat-label">Loan Duration</span>
+          <p class="info-value">{{ tenureLabel(loan) }}</p>
+        </div>
+        <div class="info-item">
+          <span class="stat-label">Remaining Funding Amount</span>
+          <p class="info-value">${{ loan.availableFunding | number: '1.0-0' }}</p>
+        </div>
+        <div class="info-item">
+          <span class="stat-label">Borrower Verification Status</span>
+          <p-tag
+            [value]="loan.verified ? 'Verified' : 'In Review'"
+            [severity]="loan.verified ? 'success' : 'warn'"
+          />
+        </div>
+        <div class="info-item info-span-2">
+          <span class="stat-label">Repayment Schedule Summary</span>
+          <p class="info-value">{{ loan.repaymentScheduleSummary }}</p>
+        </div>
+      </div>
+
+      <div class="funding-progress mt-4">
+        <div class="funding-progress-head">
+          <span class="stat-label">Loan Funding Progress</span>
+          <span class="funding-pct">{{ fundedPercent(loan) }}% funded</span>
+        </div>
+        <div class="funding-meter-track">
+          <div class="funding-meter-fill" [style.width.%]="fundedPercent(loan)"></div>
+        </div>
+        <p class="funding-progress-note">
+          ${{ loan.fundedAmount | number: '1.0-0' }} funded of ${{ loan.approvedLoanAmount | number: '1.0-0' }}
+          · ${{ loan.availableFunding | number: '1.0-0' }} remaining
+        </p>
+      </div>
+    </section>
+  }
+</div>

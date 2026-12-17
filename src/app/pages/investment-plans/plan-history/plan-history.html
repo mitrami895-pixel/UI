@@ -1,0 +1,91 @@
+<div class="detail-page plan-history">
+  @if (loading) {
+    <app-loader [overlay]="true" label="Loading plan history…" />
+  }
+
+  <app-detail-page-header [title]="title" [subtitle]="subtitle" />
+
+  <div class="panel p-4">
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <p class="m-0 text-sm text-slate-500">Your joined investment plans.</p>
+      <p-button
+        label="Browse Plans"
+        icon="pi pi-plus"
+        size="small"
+        [routerLink]="['/app/page/plans']"
+      />
+    </div>
+
+    <p-tabs [(value)]="activeTab" scrollable>
+      <p-tablist>
+        @for (tab of tabs; track tab.value) {
+          <p-tab [value]="tab.value">
+            {{ tab.label }}
+            <span class="tab-count">{{ itemsFor(tab.status).length }}</span>
+          </p-tab>
+        }
+      </p-tablist>
+
+      <p-tabpanels>
+        @for (tab of tabs; track tab.value) {
+          <p-tabpanel [value]="tab.value">
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <p class="m-0 text-sm text-slate-500">{{ tab.description }}</p>
+              <p class="m-0 text-sm text-slate-600">
+                Total: <strong>{{ totalFor(tab.status) | currency: 'USD' : 'symbol' : '1.0-0' }}</strong>
+              </p>
+            </div>
+
+            @if (itemsFor(tab.status).length === 0) {
+              <div class="empty-state p-5 text-center">
+                <i class="pi pi-inbox empty-icon"></i>
+                <p class="mt-2 mb-0 text-sm text-slate-500">{{ tab.emptyMessage }}</p>
+              </div>
+            } @else {
+              <div class="loan-grid">
+                @for (item of itemsFor(tab.status); track item.id) {
+                  <article class="loan-card">
+                    <div class="loan-card-header">
+                      <div>
+                        <p class="borrower-name">{{ item.planName }}</p>
+                        <p class="loan-id">{{ item.planId }} · {{ item.id }}</p>
+                      </div>
+                      <p-tag [value]="item.status" [severity]="tab.severity" />
+                    </div>
+
+                    <div class="loan-stats">
+                      <div>
+                        <span class="stat-label">Amount</span>
+                        <p class="stat-value">{{ item.amount | currency: 'USD' : 'symbol' : '1.0-0' }}</p>
+                      </div>
+                      <div>
+                        <span class="stat-label">Interest</span>
+                        <p class="stat-value">{{ item.interestRate }}%</p>
+                      </div>
+                      <div>
+                        <span class="stat-label">Tenure</span>
+                        <p class="stat-value">{{ item.tenureMonths }} mo</p>
+                      </div>
+                      <div>
+                        <span class="stat-label">Start Date</span>
+                        <p class="stat-value">{{ item.startDate | date: 'dd MMM yyyy' }}</p>
+                      </div>
+                    </div>
+
+                    @if (item.estimatedTotal != null) {
+                      <p class="key-date">
+                        Est. total:
+                        <strong>{{ item.estimatedTotal | currency: 'USD' : 'symbol' : '1.2-2' }}</strong>
+                        · {{ item.frequency }}
+                      </p>
+                    }
+                  </article>
+                }
+              </div>
+            }
+          </p-tabpanel>
+        }
+      </p-tabpanels>
+    </p-tabs>
+  </div>
+</div>

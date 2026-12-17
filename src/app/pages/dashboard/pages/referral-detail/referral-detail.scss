@@ -1,0 +1,106 @@
+﻿.detail-page {
+  max-width: 72rem;
+}
+
+.referral-detail-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+}
+
+.referral-detail-header app-detail-page-header {
+  flex: 1;
+  min-width: min(100%, 18rem);
+}
+
+:host ::ng-deep .referral-detail-header app-detail-page-header > .mb-5 {
+  margin-bottom: 1rem;
+}
+
+:host ::ng-deep .rewards-program-btn {
+  font-weight: 700;
+  background: #0099e3;
+  border-color: #0099e3;
+  color: #ffffff;
+  margin-top: 1.75rem;
+
+  &:hover {
+    background: #0088cc !important;
+    border-color: #0088cc !important;
+    color: #ffffff !important;
+  }
+}
+
+@media (max-width: 639px) {
+  :host ::ng-deep .rewards-program-btn {
+    margin-top: 0;
+    width: 100%;
+  }
+}
+
+.stat-card,
+.panel {
+  border-radius: 1rem;
+  border: 1px solid rgba(0, 153, 227, 0.14);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.78), rgba(234, 247, 254, 0.55));
+  box-shadow: 0 8px 24px rgba(0, 153, 227, 0.06);
+  padding: 0.9rem 1rem;
+}
+
+.stat-label {
+  margin: 0;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(0, 153, 227, 0.75);
+}
+
+.stat-value {
+  margin: 0.35rem 0 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.panel-title {
+  margin: 0 0 0.75rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.copy-btn {
+  border: 0;
+  border-radius: 0.75rem;
+  background: #0099e3;
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  padding: 0.65rem 1rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.copy-btn:hover {
+  background: #007ec0;
+}
+
+:host ::ng-deep .detail-table {
+  .p-datatable-thead > tr > th {
+    background: rgba(234, 247, 254, 0.85);
+    color: #334155;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-color: #9bdcf9;
+  }
+
+  .p-datatable-tbody > tr > td {
+    border-color: #cdeefc;
+    font-size: 0.875rem;
+  }
+}
