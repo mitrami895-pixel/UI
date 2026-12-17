@@ -14,7 +14,7 @@ export class Apiservice {
     if (hostname === 'localhost' || hostname === '127.0.0.1') {
       this.baseUrl = 'http://localhost:3000/api';
     } else {
-      this.baseUrl = 'https://apitest-1-bfmz.onrender.com/api';
+      this.baseUrl = 'https://api-0lxz.onrender.com/api';
     }
   }
 
